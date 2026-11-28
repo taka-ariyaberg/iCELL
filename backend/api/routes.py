@@ -11,7 +11,7 @@ import pandas as pd
 from fastapi import APIRouter, File, HTTPException, UploadFile
 
 from .schemas import RunRequest, CalculationResult, HealthResponse
-from ..services.icell_service import run_icell_calculation
+from ..services.icell_service import _ensure_custom_plate_type, run_icell_calculation
 
 
 def clean_values(obj: Any) -> Any:
@@ -76,7 +76,9 @@ def _normalize_uploaded_config(
     normalized.setdefault("dead_volume", {})
     normalized["dead_volume"].setdefault("cell_suspension_ul", 2000.0)
     normalized["dead_volume"].setdefault("dye_ul", 500.0)
-    normalized["plate_type"] = _infer_plate_type(normalized)
+    # A custom size arrives as "rows,cols" (the form /run accepts and the results
+    # page writes into its re-import config.json); map it to its plate file like /run does.
+    normalized["plate_type"] = _ensure_custom_plate_type(_infer_plate_type(normalized))
 
     normalized.setdefault("seeding", {})
     normalized["seeding"].setdefault("final_well_volume_ul", 40.0)
