@@ -6,6 +6,8 @@ import { CSVUploader } from './components/CSVUploader';
 import { usePlateStore } from './store/plateStore';
 import { runCalculation, uploadCSVFiles, ConfigInput, PlateLayoutInput, DyeProgramInput, CalculationResult, healthCheck } from './services/apiClient';
 import { IMPORT_SESSION_KEYS, prepareImportSessionData } from './utils/importUtils';
+import { saveRunSnapshot, type RunSnapshot } from './utils/runSnapshot';
+import { blankParameterLabels } from './pages/design/confirmSummary';
 import './styles/App.css';
 
 type PageType = 'home' | 'design' | 'designer' | 'results';
@@ -45,17 +47,26 @@ const App: React.FC = () => {
     checkAPI();
   }, []);
 
-  const handleProcess = async (receivedConfig: ConfigInput, metaDyePrograms?: DyeProgramInput[]) => {
+  const handleProcess = async (
+    receivedConfig: ConfigInput,
+    metaDyePrograms: DyeProgramInput[] | undefined,
+    runSnapshot: RunSnapshot,
+  ) => {
     setIsLoading(true);
     setError(null);
-
-    IMPORT_SESSION_KEYS.forEach(key => sessionStorage.removeItem(key));
 
     try {
       const { wells, groups, dyePrograms: wellDyePrograms } = usePlateStore.getState();
 
       if (Object.keys(wells).length === 0) {
         setError('Please assign at least one well to a group on the Design page.');
+        setIsLoading(false);
+        return;
+      }
+
+      const blankParameters = blankParameterLabels(receivedConfig);
+      if (blankParameters.length > 0) {
+        setError(`Please fill in ${blankParameters.join(', ')} on the Design page.`);
         setIsLoading(false);
         return;
       }
@@ -111,6 +122,9 @@ const App: React.FC = () => {
       if (result.status === 'error') {
         setError(result.error || 'Unknown error occurred');
       } else {
+        // An imported run's original files no longer describe the results on screen.
+        IMPORT_SESSION_KEYS.forEach(key => sessionStorage.removeItem(key));
+        saveRunSnapshot(runSnapshot);
         setConfig(receivedConfig);
         setResults(result);
         setResultSource('design');
@@ -137,9 +151,12 @@ const App: React.FC = () => {
         setError(result.error || 'Upload failed');
       } else {
         setConfig(importSession.config);
-        sessionStorage.setItem('lastProcessedWells', JSON.stringify(importSession.wells));
-        sessionStorage.setItem('lastProcessedGroups', JSON.stringify(importSession.groups));
-        sessionStorage.setItem('lastProcessedDyeAssignments', JSON.stringify(importSession.dyePrograms));
+        saveRunSnapshot({
+          wells: importSession.wells,
+          groups: importSession.groups,
+          dyeAssignments: importSession.dyePrograms,
+          groupDefinitions: importSession.groupDefinitions,
+        });
         sessionStorage.setItem('lastUploadedConfigFile', importSession.files.config);
         sessionStorage.setItem('lastUploadedCellLayoutFile', importSession.files.cellLayout);
         if (importSession.files.dyeLayout) {

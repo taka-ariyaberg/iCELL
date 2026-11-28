@@ -1,4 +1,5 @@
 import { ConfigInput } from '../services/apiClient';
+import type { GroupDefinition } from '../store/plateStore';
 
 export const IMPORT_SESSION_KEYS = [
   'lastUploadedConfigFile',
@@ -17,6 +18,8 @@ type ImportSessionData = {
   config: ConfigInput;
   wells: Record<string, string>;
   groups: Record<string, string[]>;
+  /** Seeding density of each group (from its first well), for the results-page figures */
+  groupDefinitions: Record<string, GroupDefinition>;
   dyePrograms: Record<string, string>;
   files: {
     config: string;
@@ -26,8 +29,35 @@ type ImportSessionData = {
   };
 };
 
+/** Split one CSV line into trimmed fields. A field that starts with a double
+ *  quote may hold commas, and "" inside it stands for a quote (as R and
+ *  spreadsheets write); a quote anywhere else is an ordinary character. */
 function parseCsvLine(line: string): string[] {
-  return line.split(',').map(value => value.trim());
+  const fields: string[] = [];
+  let field = '';
+  let inQuotes = false;
+  for (let i = 0; i < line.length; i++) {
+    const char = line[i];
+    if (inQuotes) {
+      if (char === '"' && line[i + 1] === '"') {
+        field += '"';
+        i++;
+      } else if (char === '"') {
+        inQuotes = false;
+      } else {
+        field += char;
+      }
+    } else if (char === '"' && field.trim() === '') {
+      inQuotes = true;
+    } else if (char === ',') {
+      fields.push(field.trim());
+      field = '';
+    } else {
+      field += char;
+    }
+  }
+  fields.push(field.trim());
+  return fields;
 }
 
 function parseMatrixCsv(text: string): ParsedMatrix {
@@ -60,7 +90,9 @@ function parseMatrixCsv(text: string): ParsedMatrix {
 
 function inferPlateType(config: Record<string, any>, matrix: ParsedMatrix): string {
   if (typeof config.plate_type === 'string' && config.plate_type.length > 0) {
-    return config.plate_type;
+    // Plate files for custom sizes are named custom_<rows>x<cols>; the plate views take "rows,cols".
+    const customSize = /^custom_(\d+)x(\d+)$/.exec(config.plate_type);
+    return customSize ? `${customSize[1]},${customSize[2]}` : config.plate_type;
   }
 
   if (config.plate?.rows && config.plate?.columns) {
@@ -133,6 +165,7 @@ export async function prepareImportSessionData(formData: FormData): Promise<Impo
 
   const wells: Record<string, string> = {};
   const groupsData: Record<string, string[]> = {};
+  const groupDefinitions: Record<string, GroupDefinition> = {};
 
   Object.entries(cellMatrix.values).forEach(([well, rawValue]) => {
     const trimmed = rawValue.trim();
@@ -146,6 +179,12 @@ export async function prepareImportSessionData(formData: FormData): Promise<Impo
     wells[well] = groupName;
     if (!groupsData[groupName]) groupsData[groupName] = [];
     groupsData[groupName].push(well);
+    if (!groupDefinitions[groupName]) {
+      groupDefinitions[groupName] = { name: groupName, density: numericValue };
+    } else if (groupDefinitions[groupName].density !== numericValue) {
+      // Wells of one group with different densities: there is no single value to show.
+      groupDefinitions[groupName] = { name: groupName, density: NaN };
+    }
   });
 
   const dyePrograms: Record<string, string> = {};
@@ -162,6 +201,7 @@ export async function prepareImportSessionData(formData: FormData): Promise<Impo
     config: toFrontendConfig(configJson, cellMatrix),
     wells,
     groups: groupsData,
+    groupDefinitions,
     dyePrograms,
     files: {
       config: configText,

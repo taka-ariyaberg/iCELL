@@ -74,14 +74,15 @@ export const ConfirmProcessModal = ({
     () => Object.entries(groups).sort(([a], [b]) => a.localeCompare(b)),
     [groups],
   );
+  // Dye data is only sent in dye mode (App.handleProcess), so only list programmes then.
   const dyeRows = useMemo(
-    () => savedPrograms
+    () => mode !== 'dye' ? [] : savedPrograms
       .map((prog) => ({
         name: prog.name,
         wells: Object.values(dyePrograms).filter((p) => p === prog.name).length,
       }))
       .filter((row) => row.wells > 0),
-    [savedPrograms, dyePrograms],
+    [savedPrograms, dyePrograms, mode],
   );
   const warnings = useMemo(
     () => computeConfirmWarnings({

@@ -330,6 +330,9 @@ export const CSVUploader: React.FC<CSVUploaderProps> = ({
                 <div
                   className={`drop-zone-compact ${dragOverKey === spec.key ? 'active' : ''}`}
                   onDragEnter={(e) => handleDragEnter(e, spec.key)}
+                  // Browsers only deliver a drop to an element that cancels dragover;
+                  // without this the dropped file is opened by the browser instead.
+                  onDragOver={(e) => e.preventDefault()}
                   onDragLeave={handleDragLeave}
                   onDrop={(e) => handleDrop(e, spec.key)}
                 >

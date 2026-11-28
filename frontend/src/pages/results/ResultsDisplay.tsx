@@ -1,5 +1,5 @@
 import React, { useState, useEffect, useMemo, useRef } from 'react';
-import { PlateVisualization, generateDistinctColors } from '../../components/plate/PlateVisualization';
+import { PlateVisualization, generateDistinctColors, generateDyeColor } from '../../components/plate/PlateVisualization';
 import { ProtocolSection } from '../../components/protocol/ProtocolSection';
 import { ViewModeSwitch } from '../../components/inputs/ViewModeSwitch';
 import {
@@ -88,9 +88,10 @@ export const ResultsDisplay: React.FC<ResultsDisplayProps> = ({
 
   const allPlatesSuffix = numPlates > 1 ? ' (all plates)' : '';
   const groupColorMap = useMemo(() => generateDistinctColors(Object.keys(groups)), [groups]);
+  // Same colours as the dye wells and legend on the plate (PlateVisualization).
   const dyeProgramColorMap = useMemo(() => {
     const programNames = Array.from(new Set(Object.values(dyePrograms))).filter(Boolean);
-    return generateDistinctColors(programNames);
+    return Object.fromEntries(programNames.map((name) => [name, generateDyeColor(name)]));
   }, [dyePrograms]);
 
   const cellWellHoverDetails = buildCellWellHoverDetails({ seedingSummary, wells, numPlates, currentPlate });
@@ -130,7 +131,7 @@ export const ResultsDisplay: React.FC<ResultsDisplayProps> = ({
     };
     window.addEventListener('keydown', handler);
     return () => window.removeEventListener('keydown', handler);
-  }, [wells, dyePrograms, mode]);
+  }, [wells, dyePrograms, mode, summaryMode]);
 
   // ── Viewer mode interaction handlers ───────────────────────────────────────
   const handleViewerToggle = (well: string) => {

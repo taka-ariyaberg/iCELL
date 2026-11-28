@@ -1,3 +1,5 @@
+import { parseWell, wellName } from './wellNames';
+
 /** Compute the rectangular range of wells between two well IDs.
  *
  *  Used by the results-page viewer for shift-drag range select/deselect.
@@ -12,6 +14,7 @@ export function getWellRange(start: string, end: string, plateType: string): Set
     '48': { rows: 6, cols: 8 },
     '96': { rows: 8, cols: 12 },
     '384': { rows: 16, cols: 24 },
+    '1536': { rows: 32, cols: 48 },
   };
   let meta = plateMeta[plateType];
   if (!meta && plateType.includes(',')) {
@@ -20,10 +23,8 @@ export function getWellRange(start: string, end: string, plateType: string): Set
   }
   if (!meta) meta = { rows: 8, cols: 12 };
 
-  const startRow = start.charCodeAt(0) - 65;
-  const startCol = parseInt(start.slice(1)) - 1;
-  const endRow = end.charCodeAt(0) - 65;
-  const endCol = parseInt(end.slice(1)) - 1;
+  const { rowIndex: startRow, colIndex: startCol } = parseWell(start);
+  const { rowIndex: endRow, colIndex: endCol } = parseWell(end);
 
   const minRow = Math.min(startRow, endRow);
   const maxRow = Math.max(startRow, endRow);
@@ -34,7 +35,7 @@ export function getWellRange(start: string, end: string, plateType: string): Set
   for (let r = minRow; r <= maxRow; r++) {
     for (let c = minCol; c <= maxCol; c++) {
       if (r < meta.rows && c < meta.cols) {
-        result.add(`${String.fromCharCode(65 + r)}${c + 1}`);
+        result.add(wellName(r, c));
       }
     }
   }

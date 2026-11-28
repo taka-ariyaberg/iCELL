@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { formatConcentration, cellDispenseUl, computeConfirmWarnings } from './confirmSummary';
+import { formatConcentration, cellDispenseUl, computeConfirmWarnings, blankParameterLabels } from './confirmSummary';
 import type { GroupDefinition } from '../../store/plateStore';
 
 const group = (over: Partial<GroupDefinition> = {}): GroupDefinition => ({
@@ -90,5 +90,29 @@ describe('computeConfirmWarnings', () => {
       '"Alpha" viability not set (recorded as 0 in iMETA)',
       '"Zeta" viability not set (recorded as 0 in iMETA)',
     ]);
+  });
+});
+
+describe('blankParameterLabels', () => {
+  const config = {
+    project_name: 'P', plate_id: 'Plate 1', plate_type: '96_well', mode: 'no_dye',
+    stock_cell_concentration: 5_000_000, overage_fraction: 0.3, num_plates: 1,
+    final_well_volume_ul: 40, dead_volume_cells_ul: 2000, dead_volume_dye_ul: 500,
+  };
+
+  it('is empty when every parameter has a value', () => {
+    expect(blankParameterLabels(config)).toEqual([]);
+  });
+
+  it('names each emptied field, in panel order', () => {
+    expect(blankParameterLabels({ ...config, final_well_volume_ul: NaN, stock_cell_concentration: NaN }))
+      .toEqual(['Stock Cell Concentration', 'Final Well Volume']);
+    expect(blankParameterLabels({ ...config, overage_fraction: NaN, dead_volume_cells_ul: NaN }))
+      .toEqual(['Overage', 'Dead Volume – Cell Suspension']);
+  });
+
+  it('checks the dye dead volume only in dye mode', () => {
+    expect(blankParameterLabels({ ...config, dead_volume_dye_ul: NaN })).toEqual([]);
+    expect(blankParameterLabels({ ...config, mode: 'dye', dead_volume_dye_ul: NaN })).toEqual(['Dead Volume – Dye']);
   });
 });

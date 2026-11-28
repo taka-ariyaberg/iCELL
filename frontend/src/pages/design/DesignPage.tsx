@@ -1,7 +1,8 @@
 import React, { useState, useMemo, useEffect } from 'react';
 import { PlateVisualization, generateDistinctColors } from '../../components/plate/PlateVisualization';
-import { usePlateStore } from '../../store/plateStore';
+import { usePlateStore, suggestGroupName } from '../../store/plateStore';
 import { ConfigInput, DyeProgramInput } from '../../services/apiClient';
+import type { RunSnapshot } from '../../utils/runSnapshot';
 import {
   BLANK_DYE,
   DEFAULT_DYE_PROGRAMS,
@@ -35,7 +36,7 @@ export type { DesignOutput, DyeDefinition, DyeProgramDef };
 export { SAVED_PROGRAMS_KEY };
 
 interface DesignPageProps {
-  onProcess: (config: ConfigInput, metaDyePrograms?: DyeProgramInput[]) => void;
+  onProcess: (config: ConfigInput, metaDyePrograms: DyeProgramInput[] | undefined, runSnapshot: RunSnapshot) => void;
   onViewResults?: () => void;
   /** Pre-populate form fields when navigating back */
   initialDesign?: DesignOutput | null;
@@ -183,7 +184,7 @@ export const DesignPage: React.FC<DesignPageProps> = ({
   // ── handlers ────────────────────────────────────────────────────────────────
   const openAssignModal = () => {
     setShowGroupModal(true);
-    setGroupNameInput(`Group ${Object.keys(groups).length + 1}`);
+    setGroupNameInput(suggestGroupName(Object.keys(groups)));
     const names = Object.keys(groups);
     setCellForm(names.length ? cellFormFromGroup(groups[names[names.length - 1]]) : EMPTY_CELL_FORM);
   };
@@ -227,14 +228,10 @@ export const DesignPage: React.FC<DesignPageProps> = ({
   };
 
   const handleProcess = () => {
-    // Persist layout to sessionStorage for results page
-    sessionStorage.setItem('lastProcessedWells', JSON.stringify(wells));
-    sessionStorage.setItem('lastProcessedDyeAssignments', JSON.stringify(dyePrograms));
     const groupsData = Object.keys(groups).reduce((acc, g) => {
       acc[g] = Object.entries(wells).filter(([, gn]) => gn === g).map(([w]) => w);
       return acc;
     }, {} as Record<string, string[]>);
-    sessionStorage.setItem('lastProcessedGroups', JSON.stringify(groupsData));
 
     const formattedPlateType = effectivePlateType.includes(',')
       ? effectivePlateType
@@ -255,13 +252,14 @@ export const DesignPage: React.FC<DesignPageProps> = ({
     };
 
     let metaDyePrograms: DyeProgramInput[] | undefined;
+    let savedDyePrograms: DyeProgramDef[] | undefined;
     if (mode === 'dye') {
       try {
         const saved = localStorage.getItem(SAVED_PROGRAMS_KEY);
         if (saved) {
           const programs = JSON.parse(saved) as DyeProgramDef[];
           if (Array.isArray(programs) && programs.length > 0) {
-            sessionStorage.setItem('dyePrograms', JSON.stringify(programs));
+            savedDyePrograms = programs;
             metaDyePrograms = programs.map(p => ({
               name: p.name,
               dyes: p.dyes.map(d => ({
@@ -277,7 +275,10 @@ export const DesignPage: React.FC<DesignPageProps> = ({
       } catch { /* ignore */ }
     }
 
-    onProcess(config, metaDyePrograms);
+    // Layout for the results page; App saves it only once the run succeeds.
+    onProcess(config, metaDyePrograms, {
+      wells, groups: groupsData, dyeAssignments: dyePrograms, groupDefinitions: groups, dyePrograms: savedDyePrograms,
+    });
   };
 
   // ── download helpers — see useDownloadHandlers.ts ───────────────────────────

@@ -329,9 +329,13 @@ export const ProtocolSection: React.FC<ProtocolSectionProps> = ({
     }
   };
 
+  // Like cells: a well without a dye program leaves the current selection as it is
+  // (clearing it made the "first entry" default jump to program 1).
   const handleDyeWellSelect = (well: string) => {
     const entry = dyeEntryByWell.get(well);
-    setActiveDyeEntryId(entry?.id ?? null);
+    if (entry) {
+      setActiveDyeEntryId(entry.id);
+    }
   };
 
   const protocolLayoutStyle = (
