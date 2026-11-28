@@ -2,7 +2,7 @@
 
 ## Reporting a vulnerability
 
-iCELL is a research tool that runs locally inside Docker. The blast radius of a security issue is small — there is no remote service, no shared database, no user accounts. Even so, please **do not file a public GitHub issue** for security-relevant findings.
+iCELL is a research tool that runs locally inside Docker and only accepts connections from the same computer (`127.0.0.1:8080`). The blast radius of a security issue is small — there is no remote service, no shared database, no user accounts. Even so, please **do not file a public GitHub issue** for security-relevant findings.
 
 Email the maintainer instead:
 
@@ -23,4 +23,4 @@ The project follows semantic versioning. Only the latest minor release on `main`
 
 ## Dependency security
 
-Dependency updates are tracked through GitHub Dependabot — see [`.github/dependabot.yml`](.github/dependabot.yml). If you find a vulnerability in a transitive dependency, the same private email path applies.
+Dependencies are pinned and updated by hand; Dependabot is switched off. Every dependency and its version is listed in [`docs/dependencies.md`](docs/dependencies.md). If you find a vulnerability in a dependency, including a transitive one, the same private email path applies.
