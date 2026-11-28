@@ -10,16 +10,16 @@ iCELL/
 ├── config/             Plate-type definitions
 ├── data/
 │   ├── examples/       End-to-end runnable scenarios
-│   ├── input/          Where the app stages the three CSV inputs
+│   ├── input/          Temporary inputs the backend writes for each run (gitignored)
 │   └── output/         Generated CSVs, instructions, logs (gitignored)
 ├── docs/               Human-facing project documentation
 ├── frontend/           React + TypeScript + Vite single-page app
-├── scripts/            Project-wide shell scripts (start.sh)
+├── scripts/            Project-wide shell scripts (start.sh, stop.sh)
 ├── src/icell/          Python calculation engine — single source of truth
-└── tests/              Backend (engine + service) unittest suite
+└── tests/              Python tests: engine, backend service, frontend serving (unittest style, run with pytest)
 ```
 
-Repo-root files are **only** community/release files (LICENSE, README, CITATION, SECURITY, CHANGELOG) plus build descriptors (Dockerfile, docker-compose.yml, pyproject.toml, .python-version, .nvmrc, .editorconfig, .gitignore, .pre-commit-config.yaml). Everything else lives in a subdirectory.
+Repo-root files are **only** community/release files (LICENSE, README, CITATION, SECURITY, CHANGELOG) plus build descriptors (Dockerfile, .dockerignore, docker-compose.yml, pyproject.toml, .python-version, .nvmrc, .editorconfig, .gitignore, .pre-commit-config.yaml). Everything else lives in a subdirectory.
 
 ## `frontend/src/` layout
 
@@ -36,7 +36,8 @@ frontend/src/
 │   │                   ProtocolDetailCard, protocolTypes
 │   └── CSVUploader.tsx Top-level uploader (used only by App)
 ├── pages/              Page-level components, one subdir per page
-│   ├── design/         DesignPage + 16 panel/modal/hook companions
+│   ├── home/           HomePage + PlatePreview (animated) + HomeIcons
+│   ├── design/         DesignPage + its panels, modals, hooks, and helpers
 │   └── results/        ResultsPage + ResultsDisplay
 ├── services/           Network layer — apiClient
 ├── store/              Zustand stores — plateStore + tests
@@ -44,8 +45,7 @@ frontend/src/
 └── utils/              Pure-function utilities
     ├── export/         File-export pipeline (CSV, SVG, PNG, download trigger)
     ├── csvExport.ts    Generic CSV row serializer (used in 2+ places)
-    ├── importUtils.ts  Reverse-direction: backend response → frontend session
-    ├── plateLayout.ts  → moved into utils/export/ (used only by exporters)
+    ├── importUtils.ts  Uploaded files (Import Files) → frontend session
     ├── protocolInstructions.ts  Parse the engine's instruction text
     ├── wellHoverDetails.ts      Build per-well hover lines (results page)
     └── wellRange.ts             Rectangular well-range helper (results page)
@@ -55,7 +55,8 @@ frontend/src/
 
 - **`components/`**: subdirectory only when a domain has 2+ files (`plate/`, `protocol/`, `inputs/`, `primitives/`). Single-file domains stay at top level (`CSVUploader.tsx`).
 - **`pages/`**: every page gets its own directory if it has supporting files, even if just one orchestrator + one component. The page is named after the directory (`pages/design/DesignPage.tsx`, `pages/results/ResultsPage.tsx`).
-- **`pages/design/`**: 17 files implementing the Design page — orchestrator, 4 panels, 6 modals, 1 shared sub-form, 2 hooks, types. Co-located so changes to the page are local to one directory.
+- **`pages/home/`**: the start page — `HomePage`, the animated `PlatePreview`, its icons, and a test.
+- **`pages/design/`**: the Design page — orchestrator, 4 panels, 7 modals, 2 shared sub-forms (`AddDyeForm`, `CellDetailsFields`), `DownloadActions`, 2 hooks, 2 helper modules with their tests (`cellMeta`, `confirmSummary`), and types. Co-located so changes to the page are local to one directory.
 - **`pages/results/`**: orchestrator + the `ResultsDisplay` component (only consumer is `ResultsPage`).
 - **`utils/export/`**: 8 files that form one pipeline (input CSVs, SVG plate, PNG plate, file download). The 5 remaining utils stay at top level — none are 8+ flat siblings.
 
@@ -84,7 +85,7 @@ src/icell/
 
 ```
 backend/
-├── app.py                 FastAPI app entry point
+├── app.py                 FastAPI app entry point; serves the built frontend
 ├── api/
 │   ├── routes.py          HTTP endpoints
 │   └── schemas.py         Pydantic request/response models

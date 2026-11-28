@@ -2,11 +2,7 @@
 
 This directory contains plate format definitions. Each JSON file defines the layout of a different plate type.
 
-These definitions are shared by:
-
-- the design-page plate editor
-- the results-page summary viewers
-- the protocol navigator plate viewer
+The engine reads these files to get each plate's rows and columns. The web app's plate views don't read them: they keep their own copy of the standard sizes (see [`docs/architecture.md`](../../docs/architecture.md#known-exceptions)).
 
 ## Available Plate Types
 
@@ -18,6 +14,8 @@ These definitions are shared by:
 - **384_well.json** — 384-well plate (16 rows × 24 columns)
 - **1536_well.json** — 1536-well plate (32 rows × 48 columns)
 - **custom_5x24.json** — example custom plate (5 rows × 24 columns)
+
+When a run uses a custom size from the web app (**Custom…**, up to 32 rows × 48 columns), the backend saves it here as `custom_<rows>x<cols>.json`.
 
 ## File Format
 
@@ -36,7 +34,9 @@ Each plate type file follows this schema:
 
 1. Create a new `{name}.json` file in this directory
 2. Define the rows and columns for your plate format
-3. Update `config.json` to use `"plate_type": "{name}"`
+3. Set `"plate_type": "{name}"` in the run's `config.json` (for example the one you upload with **Import Files**)
+
+The web app's plate picker offers a fixed list (6- to 384-well, plus **Custom…**), so a new file is only used by runs whose `config.json` names it. Adding it to the picker means changing the frontend too.
 
 Example for a 24-well plate:
 

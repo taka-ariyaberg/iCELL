@@ -10,12 +10,12 @@ If you change a dependency in any of the source-of-truth files below, update thi
 
 | Layer | Version | Pinned in | Notes |
 |---|---|---|---|
-| Python interpreter | 3.11 | `.python-version`, `pyproject.toml` (`requires-python = ">=3.11"`), `Dockerfile` (`python:3.11.10-slim-bookworm`) | Patch level pinned in Docker for deterministic rebuilds |
-| Node interpreter | 20 | `.nvmrc`, `Dockerfile` (`node:20.18.0-slim`) | Patch level pinned in Docker |
+| Python interpreter | 3.11 | `.python-version`, `pyproject.toml` (`requires-python = ">=3.11"`), `Dockerfile` (`python:3.11.10-slim-bookworm`) | Patch level pinned in Docker for deterministic rebuilds. Stays below 3.12, which pandas 2.0 can't install on |
+| Node interpreter | 20 (local development, CI); 26 (Docker build) | `.nvmrc` and `.github/workflows/ci.yml` (20); `Dockerfile` (`node:26.13.1-slim`) | The Docker build moved off end-of-life Node 20 in November 2026; CI hasn't followed yet |
 | Python base image | `python:3.11.10-slim-bookworm` | `Dockerfile` | |
-| Node base image | `node:20.18.0-slim` | `Dockerfile` (frontend-build stage) | |
+| Node base image | `node:26.13.1-slim` | `Dockerfile` (frontend-build stage) | |
 
-Exposed ports (via Docker): `8000` (FastAPI).
+Ports: the container listens on `8000` (FastAPI); `docker-compose.yml` publishes it only on this computer, as `127.0.0.1:8080`.
 
 ---
 
@@ -25,13 +25,13 @@ These are the seven direct production dependencies installed into the FastAPI ap
 
 | Package | Version | Purpose |
 |---|---|---|
-| `fastapi` | `0.104.1` | Async web framework — implements the REST API (`/api/health`, `/api/run`, `/api/upload-csv`) |
-| `uvicorn` | `0.24.0` | ASGI server that hosts the FastAPI application |
-| `python-multipart` | `0.0.6` | Multipart form parser — required by FastAPI for the CSV upload endpoint |
+| `fastapi` | `0.163.1` | Async web framework — implements the REST API (`/api/health`, `/api/run`, `/api/upload-csv`) and serves the built frontend |
+| `starlette` | `1.10.0` | The web toolkit FastAPI is built on — pinned directly because older versions had high-severity advisories (FastAPI itself only requires `>=0.46.0`) |
+| `uvicorn` | `0.54.0` | ASGI server that hosts the FastAPI application |
+| `python-multipart` | `0.0.34` | Multipart form parser — required by FastAPI for the CSV upload endpoint |
 | `numpy` | `1.26.4` | Numerical arrays — pinned because pandas pulls it transitively |
 | `pandas` | `==2.0` (requirements.txt) / `>=2.0,<3` (pyproject.toml) | Tabular data and CSV I/O — used pervasively in `src/icell/processing/` and `src/icell/reporting/` |
-| `pydantic` | `2.5.0` | Request/response validation — defines the schemas in `backend/api/schemas.py` |
-| `pydantic-settings` | `2.1.0` | Environment-driven configuration loader — companion to pydantic |
+| `pydantic` | `2.14.3` | Request/response validation — defines the schemas in `backend/api/schemas.py` |
 
 **Reproducibility:** `backend/requirements.lock` pins every transitive dependency. Regenerate with:
 
@@ -46,7 +46,7 @@ docker run --rm -v "$PWD/backend:/app" -w /app python:3.11.10-slim-bookworm sh -
 
 | Package | Range | Resolved (lock) | Purpose |
 |---|---|---|---|
-| `axios` | `^1.6.0` | `1.13.6` | HTTP client used by `frontend/src/services/apiClient.ts` |
+| `axios` | `^1.21.1` | `1.21.1` | HTTP client used by `frontend/src/services/apiClient.ts` |
 | `react` | `^18.2.0` | `18.3.1` | UI framework |
 | `react-dom` | `^18.2.0` | `18.3.1` | React → browser DOM renderer |
 | `zustand` | `^4.4.0` | `4.5.7` | Store / state container — `frontend/src/store/plateStore.ts` |
@@ -72,7 +72,7 @@ docker run --rm -v "$PWD/backend:/app" -w /app python:3.11.10-slim-bookworm sh -
 **Reproducibility:** `frontend/package-lock.json` (npm v3 lockfile) pins every transitive dependency. Regenerate with:
 
 ```bash
-docker run --rm -v "$PWD/frontend:/app" -w /app node:20.18.0-slim sh -c \
+docker run --rm -v "$PWD/frontend:/app" -w /app node:26.13.1-slim sh -c \
   "npm install --package-lock-only --silent"
 ```
 
@@ -90,6 +90,12 @@ These are not application dependencies but quality gates referenced by `.github/
 | `pytest` | CI backend job, `pyproject.toml [tool.pytest.ini_options]` | Test runner |
 | `pip-tools` | One-off lockfile regeneration | Generates `requirements.lock` from `requirements.txt` |
 | `pre-commit` (and `pre-commit-hooks`) | `.pre-commit-config.yaml` | Local git hook runner |
+
+---
+
+## Updating dependencies
+
+Dependabot is switched off, so nothing updates on its own. Update deliberately: change one dependency (or one tight group) at a time, and check that iCELL's outputs are unchanged by sending the same inputs to `/api/run` and `/api/upload-csv` on the old and the new image and comparing the responses.
 
 ---
 

@@ -6,7 +6,7 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 
 ## [Unreleased]
 
-This release rolls in the full Phase 0–11 codebase quality roadmap. Behavior-preserving throughout — no API contract, engine output, or UI behavior change.
+Everything since `1.0.0`. First the full Phase 0–11 codebase quality roadmap (May 2026), which was behavior-preserving: no API contract, engine output, or UI behavior change. Then new features, fixes, and dependency updates (May–November 2026). Some of those do change outputs: `iMETA.csv` gained the cell-detail columns.
 
 ### Added
 
@@ -22,7 +22,7 @@ This release rolls in the full Phase 0–11 codebase quality roadmap. Behavior-p
 - `docs/examples.md` walkthrough.
 - `docs/architecture.md` — engine ↔ backend ↔ frontend map.
 - `docs/repo-structure.md` — canonical directory layout and "where does X go?" rules.
-- Public-release scaffolding: `CITATION.cff`, `SECURITY.md`, `CHANGELOG.md`, `.github/ISSUE_TEMPLATE/`, `.github/dependabot.yml`.
+- Public-release scaffolding: `CITATION.cff`, `SECURITY.md`, `CHANGELOG.md`, `.github/ISSUE_TEMPLATE/`.
 - README polished for a public reader: status badges, problem statement, citation/issues/disclaimer blocks.
 
 **Refactor: dedup & primitives (Phases 3, 4)**
@@ -45,19 +45,49 @@ This release rolls in the full Phase 0–11 codebase quality roadmap. Behavior-p
 - Phase 11 directory reorganization: components grouped by domain (`components/{plate,protocol,inputs,primitives}/`), pages co-located with their companions (`pages/design/`, `pages/results/`), 8-file export pipeline grouped under `utils/export/`.
 - After both phases, no source file >500 LOC. ESLint `max-lines` warning list is empty.
 
+**Features (May–November 2026)**
+- Cell details for each cell group: cell line, modification, passage, and viability. They're required when assigning cells, editable in Edit Group, viewable read-only through View, and written to new `iMETA.csv` columns (`cell_line`, `cell_modification`, `passage`, `viability_percent`).
+- Results page: a download panel beside each plate viewer with figure exports (SVG/PNG with transparent backgrounds), a separate re-import panel, and the `iMETA.csv` download beside **Download Instructions**.
+- Design page: inline field validation in the group forms, and a fuller **Confirm Process** summary before each run.
+- Home page: "Complete Cell Painting calculator" hero, animated plate preview, capability highlights, and two start actions (**New Project**, **Import Files**).
+
 ### Changed
 - Removed the Jupyter notebook interface and its config/CSV scaffolding; the web app is now the sole interface.
-- Pinned Docker base images to patch level: `python:3.11.10-slim-bookworm` and `node:20.18.0-slim`.
+- Pinned Docker base images to patch level: `python:3.11.10-slim-bookworm` and `node:26.13.1-slim` (frontend build stage; it moved from end-of-life Node 20 in November 2026). Local development and CI still use Node 20.
 - `pyproject.toml` declares `pandas>=2.0,<3` (loose range for library consumers); `backend/requirements.txt` continues to pin the install version exactly.
 - `scripts/start.sh` no longer rebuilds on every invocation. First run auto-builds; subsequent runs reuse the cached image. Pass `--build` to force a rebuild after code changes.
 - New `scripts/stop.sh` replaces the old `scripts/start.sh stop` subcommand.
 - Frontend documentation deduplicated: deleted `frontend/DEVELOPER.md` and `frontend/ORGANIZATION.md` (content was covered by `docs/repo-structure.md`); slimmed `frontend/README.md` to a small frontend-specific config pointer.
+- The web app moved from port 8000 to 8080 (June 2026) and, since November 2026, only accepts connections from the same computer (`127.0.0.1:8080`).
+- The Docker image no longer bakes in `frontend/.env`.
+- Results page tidied: the plate viewer and its details share one panel; summary pills and placeholder text removed.
+- Web-server libraries updated: FastAPI 0.163.1, Starlette 1.10.0 (now pinned directly; older versions had high-severity advisories), uvicorn 0.54.0, python-multipart 0.0.34, pydantic 2.14.3; axios 1.21.1. `pydantic-settings` removed (nothing imported it). pandas and numpy are unchanged.
+- Dependencies are updated by hand: Dependabot was set up for the public release and switched off in November 2026.
 
 ### Fixed
 - `µL` rendering on the Design page parameter labels (`Final Well Volume`, `Dead Volume — Cell Suspension`, `Dead Volume — Dye`). Root cause: `text-transform: uppercase` was case-mapping U+00B5 (MICRO SIGN) to U+039C (GREEK CAPITAL LETTER MU), which renders as a Latin "M". Introduced a small `<Unit>` primitive with `text-transform: none`.
 - `pandas` version mismatch between `requirements.txt` (`==2.0`) and `pyproject.toml` (`>=2.0`).
 - `eslint` was missing from `frontend/package.json` `devDependencies` despite being referenced by the lint script.
 - Dead `// eslint-disable-line` directive in `DesignPage.tsx`.
+- Re-importing an exported design now keeps each group's cell details.
+- `index.html` is sent with `Cache-Control: no-cache`, so a rebuilt app shows up on a normal reload.
+- CI passes again: 35 ruff errors and 21 mypy errors fixed, and pytest can import `backend`.
+- Plates with more than 26 rows (custom sizes up to 32 rows, or a 1536-well plate from Import Files): rows after Z were named `[`, `\`, `]`, … on the plates and in figure and CSV exports, and a run wrote wells such as `[01` to `iMETA.csv`. Rows are now named AA, AB, … everywhere, as in the engine's plate files. Plates with up to 26 rows are unchanged.
+- Emptying a number field (Stock Cell Concentration, Overage, Final Well Volume or a dead volume) and clicking Process blanked the whole page, and an emptied volume field ran with a default the summary never showed. Process now asks you to fill in the field. Error messages from the backend's request checks are shown as text instead of crashing the page.
+- After a failed Process, the Results page kept the old results but drew the new layout's wells and groups. It now keeps the layout of the run on screen.
+- Results-page downloads (figures, `cell_layout.csv`, `config.json`) used the plate as edited since the run; they now use the run on screen. Figures of imported runs showed no groups.
+- The suggested name for a new group could be an existing group's, and accepting it reset that group's cells/well for wells it already had. The suggestion now skips names in use.
+- A Shift+click or Alt+click on one well left a drag running, so moving the mouse kept selecting (or, with Alt, unassigning) wells. Shift+drag also added an empty undo step and cleared redo, and drags on Results-page plates added undo steps to the Design page.
+- "Cells only" while in the Dyes view left the Design page stuck in the dye panel.
+- Redo (⌘/Ctrl+Shift+Z) did nothing on Windows and Linux, and undo and redo did nothing with Caps Lock on.
+- A dye program name typed with a space before or after it was saved with the space, so Process said the program wasn't defined.
+- Confirm Process listed dye programmes on "Cells only" runs, though none are sent.
+- Results page: ⌘/Ctrl+A after switching between Cells and Dyes selected by the previous view; dye detail cards used other colours than the plate and legend; clicking a well without dye in the Protocol Navigator's dye map jumped to the first program; dye names with a colon (e.g. "Phalloidin 1:500") were cut at the colon; range selection on a 1536-well plate stopped at H12.
+- SVG and PNG figures failed when a group or dye program name contained `&` or `<`.
+- Import Files: dropping a file on a slot opened it in the browser; quoted CSVs (as R writes them) were rejected; a plate file named `custom_<rows>x<cols>` was drawn as a 96-well plate; re-importing a custom-size run failed with "Plate type '6,9' not found"; the re-import `meta_dye.csv` and `dye_layout.csv` broke on names containing a comma.
+
+### Security
+- Fixed a path traversal in frontend file serving: crafted paths such as `/..%2F..%2Fetc/passwd` could read any file the container could read.
 
 ## [1.0.0] — pre-changelog
 
