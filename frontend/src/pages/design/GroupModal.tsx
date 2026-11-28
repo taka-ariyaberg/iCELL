@@ -42,8 +42,8 @@ export const GroupModal = ({
   onAssign,
 }: GroupModalProps) => (
   <div className="modal-overlay" onClick={onClose}>
-    <div className="modal-content modal-content--wide" onClick={(e) => e.stopPropagation()}>
-      <h3>Assign {selectedWellCount} Well{selectedWellCount === 1 ? '' : 's'} to Group</h3>
+    <div className="modal-content modal-content--wide" role="dialog" aria-modal="true" aria-labelledby="group-modal-title" onClick={(e) => e.stopPropagation()}>
+      <h3 id="group-modal-title">Assign {selectedWellCount} Well{selectedWellCount === 1 ? '' : 's'} to Group</h3>
       <div className="modal-form">
         <div className="form-group">
           <label htmlFor="group-name">Group Name</label>
@@ -71,7 +71,7 @@ export const GroupModal = ({
           {densityError(densityInput) && <div className="field-error">{densityError(densityInput)}</div>}
         </div>
         <CellDetailsFields form={cellForm} setForm={setCellForm} />
-        <button type="button" className="secondary-btn" style={{ marginTop: '-8px', alignSelf: 'flex-start' }}
+        <button type="button" className="secondary-btn modal-inline-btn"
           onClick={() => setCellForm(EMPTY_CELL_FORM)}>
           Clear cell details
         </button>
@@ -80,13 +80,8 @@ export const GroupModal = ({
             <p>Or select existing group:</p>
             <div className="group-buttons">
               {Object.entries(groups).map(([gName, gDef]) => (
-                <button key={gName} className="group-option"
-                  style={{
-                    backgroundColor: selectedExistingGroup === gName ? '#00b8ff' : '#2a3f4f',
-                    color: '#fff',
-                    fontWeight: selectedExistingGroup === gName ? 600 : 400,
-                    border: selectedExistingGroup === gName ? '2px solid #00d9ff' : '1px solid #3a4857',
-                  }}
+                <button key={gName} className={`group-option${selectedExistingGroup === gName ? ' is-selected' : ''}`}
+                  aria-pressed={selectedExistingGroup === gName}
                   onClick={() => {
                     setGroupNameInput(gName);
                     setDensityInput(gDef.density || 500);

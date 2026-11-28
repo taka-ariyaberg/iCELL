@@ -1,4 +1,5 @@
 import React, { useMemo, useState } from 'react';
+import { CheckIcon, DownloadIcon, PlayIcon, UploadIcon } from './icons/AppIcons';
 import { buildDownloadFilenameFromBase } from '../utils/export/downloadFilenames';
 import '../styles/CSVUploader.css';
 
@@ -280,18 +281,18 @@ export const CSVUploader: React.FC<CSVUploaderProps> = ({
       </div>
 
       <div className="csv-topline">
-        <div className="csv-topline-count">
+        <div className="csv-topline-count" role="status">
           {uploadedCount} file{uploadedCount === 1 ? '' : 's'} selected
         </div>
         <div className="csv-readiness-panel">
           <span className="csv-readiness-label">Status:</span>
-          <div className={`csv-readiness-box ${requiredReady ? 'ready' : 'missing'}`}>
+          <div className={`csv-readiness-box ${requiredReady ? 'ready' : 'missing'}`} role="status">
             {requiredReady ? 'Ready' : 'Missing required files'}
           </div>
         </div>
       </div>
 
-      {message && <div className="csv-inline-message">{message}</div>}
+      {message && <div className="csv-inline-message" role="alert">{message}</div>}
 
       <div className="file-upload-grid">
         {FILE_SPECS.map((spec) => {
@@ -319,9 +320,11 @@ export const CSVUploader: React.FC<CSVUploaderProps> = ({
                 <button
                   onClick={() => handleDownloadTemplate(spec.key)}
                   disabled={isLoading}
-                  className="template-download-btn"
+                  className="download-btn template-download-btn"
                   title={`Download ${spec.name} template`}
+                  aria-label={`Download ${spec.name} template`}
                 >
+                  <DownloadIcon size={14} />
                   Template
                 </button>
               </div>
@@ -340,22 +343,23 @@ export const CSVUploader: React.FC<CSVUploaderProps> = ({
                     type="file"
                     onChange={(e) => handleFileInput(e, spec.key)}
                     disabled={isLoading}
-                    style={{ display: 'none' }}
+                    className="visually-hidden"
                     id={`file-input-${spec.key}`}
+                    aria-label={`${spec.name} file`}
                     accept={spec.type === 'json' ? '.json' : '.csv'}
                   />
                   <label htmlFor={`file-input-${spec.key}`} className="drop-zone-label">
-                    <div className="drop-zone-icon">
-                      {spec.type === 'json' ? '▣' : '◫'}
-                    </div>
-                    <div className="drop-zone-title">Select one file or drop it here</div>
-                    <div className="drop-zone-subtitle">One file per slot.</div>
+                    <span className="drop-zone-icon">
+                      <UploadIcon size={18} />
+                    </span>
+                    <span className="drop-zone-title">Select one file or drop it here</span>
+                    <span className="drop-zone-subtitle">One file per slot.</span>
                   </label>
                 </div>
               ) : (
                 <div className="uploaded-file-card">
                   <div className="uploaded-file-meta">
-                    <span className="uploaded-file-check">✓</span>
+                    <span className="uploaded-file-check" aria-hidden="true"><CheckIcon size={16} /></span>
                     <div className="uploaded-file-copy">
                       <div className="uploaded-file-name">{file?.name}</div>
                       <div className="uploaded-file-size">
@@ -367,6 +371,7 @@ export const CSVUploader: React.FC<CSVUploaderProps> = ({
                     onClick={() => handleClear(spec.key as UploadFileKey)}
                     disabled={isLoading}
                     className="file-remove-btn"
+                    aria-label={`Remove file ${file?.name ?? ''}`.trim()}
                   >
                     Remove file
                   </button>
@@ -390,16 +395,16 @@ export const CSVUploader: React.FC<CSVUploaderProps> = ({
         <button
           onClick={handleClearAll}
           disabled={isLoading || uploadedCount === 0}
-          className="clear-files-btn"
+          className="secondary-btn"
         >
           Clear all files
         </button>
         <button
           onClick={handleSubmit}
           disabled={!requiredReady || isLoading}
-          className="submit-button"
+          className="process-btn"
         >
-          {isLoading ? 'Processing...' : 'Import and run'}
+          {isLoading ? 'Processing...' : <><PlayIcon /> Import and run</>}
         </button>
       </div>
     </div>

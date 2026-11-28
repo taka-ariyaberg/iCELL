@@ -1,7 +1,9 @@
 import React, { useState, useRef } from 'react';
 import { usePlateStore } from '../../store/plateStore';
 import { PlateLegend } from './PlateLegend';
+import { InteractionsPopover, PlateShortcutList } from './InteractionsPopover';
 import { rowLabel } from '../../utils/wellNames';
+import { MinusIcon, PlusIcon } from '../icons/AppIcons';
 import '../../styles/PlateVisualization.css';
 
 interface PlateVisualizationProps {
@@ -17,6 +19,9 @@ interface PlateVisualizationProps {
   designMode?: 'cells' | 'dyes';
   readOnly?: boolean; // Disable all interactions
   hideLegend?: boolean;
+  /** Content for the toolbar's Interactions panel; replaces the shortcut list
+   *  (used by plates that hide the legend and explain their own clicks). */
+  interactionsHelp?: React.ReactNode;
   onGroupSelect?: (well: string, isShiftClick: boolean) => void; // Callback for well selection in read-only viewer mode
   // Viewer mode callbacks (full interaction but state managed externally, not in store)
   onExternalToggle?: (well: string) => void;
@@ -103,6 +108,7 @@ export const PlateVisualization: React.FC<PlateVisualizationProps> = ({
   designMode = 'cells',
   readOnly = false,
   hideLegend = false,
+  interactionsHelp,
   onGroupSelect,
   onExternalToggle,
   onExternalRangeSelect,
@@ -152,16 +158,18 @@ export const PlateVisualization: React.FC<PlateVisualizationProps> = ({
     dyeProgramColors[program] = generateDyeColor(program);
   });
 
-  const getWellColor = (group?: string | null, dye?: string | null): string => {
+  // Empty wells get no inline colour: PlateVisualization.css paints them (.well.empty)
+  // so their hover state can lighten them.
+  const getWellColor = (group?: string | null, dye?: string | null): string | undefined => {
     if (designMode === 'dyes') {
       // Assigned: always fill with dye color (selected = brighter via glow on top)
       if (dye) return dyeProgramColors[dye] || '#00b8ff';
       // No dye: dim the group color so the plate reads as "dye mode"
       if (group) return `${groupColors[group] || '#3a6080'}44`;
-      return 'rgba(255, 255, 255, 0.05)';
+      return undefined;
     }
     if (group) return groupColors[group] || '#00b8ff';
-    return 'rgba(255, 255, 255, 0.05)';
+    return undefined;
   };
 
   const handleWellClick = (well: string, event: React.MouseEvent) => {
@@ -298,24 +306,41 @@ export const PlateVisualization: React.FC<PlateVisualizationProps> = ({
 
   const wellSize = 28 * zoom;
   const headerSize = 24 * zoom;
+  // The legacy read-only viewer has no legend; its two shortcuts live in Interactions.
+  const isLegacyViewer = readOnly && !!onGroupSelect;
 
   return (
     <div className="plate-container" ref={containerRef} onMouseUp={handleMouseUp} onMouseLeave={handleMouseUp}>
       <div className="plate-controls">
-        <div className="zoom-controls">
-          <button 
-            onClick={() => setZoom(Math.max(0.5, zoom - 0.1))}
-            className="zoom-btn"
-          >
-            −
-          </button>
-          <span className="zoom-level">{Math.round(zoom * 100)}%</span>
-          <button 
-            onClick={() => setZoom(Math.min(2, zoom + 0.1))}
-            className="zoom-btn"
-          >
-            +
-          </button>
+        <div className="plate-tools">
+          <div className="zoom-controls">
+            <button
+              onClick={() => setZoom(Math.max(0.5, zoom - 0.1))}
+              className="zoom-btn"
+              aria-label="Zoom out"
+            >
+              <MinusIcon />
+            </button>
+            <span className="zoom-level">{Math.round(zoom * 100)}%</span>
+            <button
+              onClick={() => setZoom(Math.min(2, zoom + 0.1))}
+              className="zoom-btn"
+              aria-label="Zoom in"
+            >
+              <PlusIcon />
+            </button>
+          </div>
+          {(interactionsHelp || !hideLegend) && (
+            <InteractionsPopover>
+              {interactionsHelp ?? (
+                <PlateShortcutList
+                  designMode={designMode}
+                  isViewerMode={isViewerMode}
+                  isLegacyViewer={isLegacyViewer}
+                />
+              )}
+            </InteractionsPopover>
+          )}
         </div>
         <div className="plate-info">
           Plate: {rows}×{cols} • {Object.keys(wells).length} assigned • {selectedWells.size} selected
@@ -353,33 +378,21 @@ export const PlateVisualization: React.FC<PlateVisualizationProps> = ({
                 const isSelected = selectedWells.has(well);
                 const wellValueText = wellValueLabels[well];
                 
-                // Compute glow box-shadow
+                // Classes: assigned or empty, and whether a dye program shows
                 const hasGroup = !!group;
                 const hasDye = !!dye;
                 const assignmentClass = hasGroup ? 'assigned' : (hasDye && designMode === 'dyes' ? 'assigned' : 'empty');
                 const dyeClass = hasDye && designMode === 'dyes' ? 'dye-program' : '';
 
-                let wellBoxShadow: string;
-                let wellBorder: string | undefined;
-                if (designMode === 'dyes') {
-                  const dyeColor = dye ? (dyeProgramColors[dye] || '#00b8ff') : null;
-                  const glowColor = dyeColor || 'rgba(0,184,255,0.8)';
-                  if (isSelected) {
-                    wellBoxShadow = `inset 0 0 8px ${glowColor}, 0 0 12px ${glowColor}`;
-                    wellBorder = dyeColor ? `1px solid ${dyeColor}88` : undefined;
-                  } else if (dyeColor) {
-                    wellBoxShadow = 'none';
-                    wellBorder = `1px solid ${dyeColor}88`;
-                  } else {
-                    wellBoxShadow = 'none';
-                    wellBorder = undefined;
-                  }
-                } else {
-                  const glowColor = group ? groupColors[group] : 'rgba(0,184,255,0.8)';
-                  wellBoxShadow = isSelected
-                    ? `inset 0 0 8px ${glowColor}, 0 0 12px ${glowColor}`
-                    : 'inset 0 0 0 1px rgba(0, 0, 0, 0.3)';
-                }
+                // Wells are flat fills with no edge line. A selected well gets a white
+                // ring inside it (with a thin dark line inside the ring, so it reads on
+                // bright fills too) and a soft glow in its own colour (the accent when empty).
+                const glowColor = designMode === 'dyes'
+                  ? (dye ? (dyeProgramColors[dye] || '#00b8ff') : 'var(--icell-accent)')
+                  : (group ? (groupColors[group] || '#00b8ff') : 'var(--icell-accent)');
+                const wellBoxShadow = isSelected
+                  ? `inset 0 0 0 2px var(--icell-text), inset 0 0 0 3px rgba(0, 0, 0, 0.55), inset 0 0 6px ${glowColor}, 0 0 10px ${glowColor}`
+                  : undefined;
 
                 return (
                   <div
@@ -392,9 +405,6 @@ export const PlateVisualization: React.FC<PlateVisualizationProps> = ({
                       minWidth: `${wellSize}px`,
                       minHeight: `${wellSize}px`,
                       boxShadow: wellBoxShadow,
-                      border: wellBorder,
-                      transition: 'box-shadow 0.15s ease-out, border-color 0.15s ease-out',
-                      position: 'relative'
                     }}
                     onClick={(e) => handleWellClick(well, e)}
                     onMouseDown={(e) => handleWellMouseDown(well, e)}
@@ -463,7 +473,7 @@ export const PlateVisualization: React.FC<PlateVisualizationProps> = ({
       )}
 
       {/* Legend */}
-      {!hideLegend && (
+      {!hideLegend && !isLegacyViewer && (
         <PlateLegend
           rows={rows}
           cols={cols}
@@ -473,9 +483,6 @@ export const PlateVisualization: React.FC<PlateVisualizationProps> = ({
           groupColors={groupColors}
           dyeProgramColors={dyeProgramColors}
           designMode={designMode}
-          isViewerMode={isViewerMode}
-          readOnly={readOnly}
-          onGroupSelect={onGroupSelect}
         />
       )}
     </div>

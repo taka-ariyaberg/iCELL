@@ -1,87 +1,78 @@
+/* Results summaries (Seeding / Dye Program Summary): two panels on black, as in
+ * the Plate Designer: the plate with its downloads, and the detail cards for
+ * the selected wells. Card borders, titles and badges use data colours set
+ * inline by DetailCardHeader and ResultsDisplay. */
+
 .results-display {
-  background: transparent;
-  padding: 0;
-  border-radius: 0;
-  box-shadow: none;
+  display: flex;
+  flex-direction: column;
+  gap: var(--icell-space-10);
 }
 
 .results-section {
-  margin-bottom: 50px;
-  padding-bottom: 40px;
-  border-bottom: 1px solid var(--icell-border);
-}
-
-.results-section:last-child {
-  border-bottom: none;
-  margin-bottom: 0;
-  padding-bottom: 0;
+  display: flex;
+  flex-direction: column;
+  gap: var(--icell-space-4);
 }
 
 .results-section h3 {
-  margin-bottom: 24px;
-  color: var(--icell-accent);
-  font-size: 20px;
-  font-weight: 700;
-  letter-spacing: -0.3px;
+  font-size: var(--icell-text-xl);
+  font-weight: var(--icell-weight-heavy);
+  letter-spacing: var(--icell-tracking-tight);
+  line-height: 1.2;
+  color: var(--icell-text);
 }
 
 .summary-toolbar {
   display: flex;
-  align-items: flex-start;
+  align-items: center;
   justify-content: space-between;
-  gap: 16px;
-  margin-bottom: 12px;
+  gap: var(--icell-space-4);
 }
 
-.summary-toolbar-title {
-  margin: 0;
-}
-
-.summary-mode-switch {
-  margin-bottom: 22px;
-}
-
-/* Seeding Summary Container - Two Column Layout */
+/* Two panels: the plate and the details (the Plate Designer's split) */
 .seeding-summary-container {
   display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 0;
-  margin-bottom: 32px;
+  grid-template-columns: minmax(0, 1.5fr) minmax(0, 0.8fr);
   align-items: stretch;
-  background-color: var(--icell-panel);
-  border: 1px solid var(--icell-border);
-  border-radius: var(--icell-radius-panel);
-  box-shadow: var(--icell-shadow-panel);
-  overflow: hidden;
+  gap: var(--icell-space-2);
 }
 
-.plate-column {
-  display: flex;
-  flex-direction: column;
-  padding: 24px;
-  background-color: var(--icell-bg);
-  border-right: 1px solid var(--icell-border);
-}
-
+.plate-column,
 .details-column {
   display: flex;
   flex-direction: column;
-  max-height: var(--results-column-height, 700px);
-  background-color: var(--icell-panel);
-  padding: 24px 20px;
+  min-width: 0;
+  background-color: var(--icell-surface-1);
+  border-radius: calc(var(--icell-radius-lg) * var(--icell-corner-scale));
+  corner-shape: var(--icell-corner-shape);
 }
 
+.plate-column {
+  gap: var(--icell-space-4);
+  padding: var(--icell-space-5) var(--icell-space-6);
+}
+
+.details-column {
+  max-height: var(--results-column-height, 700px);
+  padding: var(--icell-space-5);
+}
+
+.plate-viewer-container {
+  display: flex;
+  flex-direction: column;
+  gap: var(--icell-space-3);
+  min-height: 0;
+}
+
+/* Above the plate: which plate is shown, and what is selected */
 .plate-header-info {
-  background: var(--icell-accent-soft);
-  border: 1px solid var(--icell-border);
-  border-radius: var(--icell-radius-panel);
-  padding: 16px;
-  margin-bottom: 16px;
-  font-size: 13px;
   display: flex;
   align-items: center;
-  gap: 16px;
   flex-wrap: wrap;
+  gap: var(--icell-space-3);
+  min-height: var(--icell-control-height-sm);
+  font-size: var(--icell-text-md);
 }
 
 .plate-nav {
@@ -92,145 +83,98 @@
 
 .plate-nav-chip {
   display: inline-flex;
-  align-items: baseline;
-  gap: 8px;
-  padding: 8px 12px;
-  background: linear-gradient(135deg, rgba(0, 184, 255, 0.14) 0%, rgba(0, 136, 204, 0.08) 100%);
-  border: 1px solid rgba(0, 184, 255, 0.22);
-  border-radius: var(--icell-radius-control);
-  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.04);
+  align-items: center;
+  gap: 6px;
+  min-height: var(--icell-control-height-sm);
+  padding: 0 var(--icell-space-3);
+  background-color: var(--icell-surface-3);
+  border-radius: var(--icell-radius-pill);
+  font-size: var(--icell-text-md);
 }
 
 .plate-nav-eyebrow {
-  color: #8db3c9;
-  font-size: 10px;
-  font-weight: 700;
-  letter-spacing: 0.12em;
-  text-transform: uppercase;
+  font-weight: var(--icell-weight-medium);
+  color: var(--icell-text-3);
 }
 
 .plate-nav-value {
-  color: #f3fbff;
-  font-weight: 700;
-  font-size: 14px;
+  font-weight: var(--icell-weight-bold);
+  color: var(--icell-text);
 }
 
 .plate-nav-divider {
-  color: #4f7188;
-  font-weight: 600;
+  color: var(--icell-text-3);
 }
 
 .plate-nav-total {
-  color: #7fcfff;
-  font-size: 13px;
-  font-weight: 700;
+  font-weight: var(--icell-weight-semibold);
+  color: var(--icell-text-2);
 }
 
 .selected-info {
   display: flex;
   align-items: center;
-  gap: 8px;
   flex-wrap: wrap;
+  gap: 6px;
 }
 
 .info-label {
-  color: var(--icell-text-dim);
-  font-weight: 600;
-  font-size: 11px;
-  text-transform: uppercase;
-  letter-spacing: 0.5px;
+  color: var(--icell-text-3);
 }
 
 .info-value {
-  color: var(--icell-accent);
-  font-weight: 700;
-  font-size: 14px;
+  margin-right: var(--icell-space-2);
+  font-weight: var(--icell-weight-semibold);
+  color: var(--icell-text);
 }
 
 .placeholder-info {
-  color: var(--icell-text-dim);
-  font-style: italic;
-  font-size: 13px;
+  color: var(--icell-text-3);
 }
 
-/* Plate Viewer Container */
-.plate-viewer-container {
-  background: rgba(0, 184, 255, 0.05);
-  border: 1px solid var(--icell-border);
-  border-radius: var(--icell-radius-panel);
-  padding: 24px;
+/* Downloads under the plate */
+.download-panel {
   display: flex;
   flex-direction: column;
-  gap: 12px;
-  box-shadow: var(--icell-shadow-panel);
-  min-height: 0;
-  overflow: hidden;
+  gap: var(--icell-space-2);
+  padding-top: var(--icell-space-4);
+  border-top: 1px solid var(--icell-line-subtle);
 }
 
-/* Inside the unified results panel the plate sits directly on the column
-   (like the Protocol Navigator), not as a nested bordered card. */
-.seeding-summary-container .plate-viewer-container {
-  background: transparent;
-  border: none;
-  border-radius: 0;
-  padding: 0;
-  box-shadow: none;
+.download-panel-title {
+  font-size: var(--icell-text-md);
+  font-weight: var(--icell-weight-semibold);
+  color: var(--icell-text-2);
 }
 
-/* Details Cards Container */
+/* Detail cards for the selected wells */
 .details-cards-container {
   display: flex;
   flex-direction: column;
-  gap: 16px;
-  overflow-y: auto;
-  padding-right: 6px;
   flex: 1;
+  gap: var(--icell-space-3);
   min-height: 0;
   max-height: 100%;
-  scrollbar-width: thin;
-  scrollbar-color: #2a3847 transparent;
-}
-
-.details-cards-container::-webkit-scrollbar {
-  width: 5px;
-}
-
-.details-cards-container::-webkit-scrollbar-track {
-  background: transparent;
-}
-
-.details-cards-container::-webkit-scrollbar-thumb {
-  background: #2a3847;
-  border-radius: 10px;
-}
-
-.details-cards-container::-webkit-scrollbar-thumb:hover {
-  background: #3a4f60;
+  overflow-y: auto;
+  padding-right: 2px;
 }
 
 .detail-card {
-  background: linear-gradient(135deg, #1a1f2e 0%, #141920 100%);
-  border: 2px solid #0066cc;
-  border-radius: 10px;
-  padding: 20px;
-  box-shadow: 0 4px 12px rgba(0, 102, 204, 0.15);
+  padding: var(--icell-space-4);
+  background-color: rgba(255, 255, 255, 0.03);
+  border: 1.5px solid var(--icell-line);
+  border-radius: calc(var(--icell-radius-md) * var(--icell-corner-scale));
+  corner-shape: var(--icell-corner-shape);
 }
 
 .detail-card-header {
   display: flex;
+  align-items: flex-start;
   justify-content: space-between;
-  align-items: center;
-  margin-bottom: 16px;
-  padding-bottom: 12px;
-  border-bottom: 1px solid rgba(0, 102, 204, 0.3);
-}
-
-.detail-card-header h4 {
-  margin: 0;
-  color: #00b8ff;
-  font-size: 16px;
-  font-weight: 700;
-  letter-spacing: -0.3px;
+  gap: var(--icell-space-3);
+  margin-bottom: var(--icell-space-3);
+  padding-bottom: var(--icell-space-3);
+  border-bottom: 1px solid var(--icell-line);
 }
 
 .detail-card-title-block {
@@ -238,112 +182,90 @@
 }
 
 .detail-card-title {
-  margin: 0 0 4px;
-  font-size: 16px;
-  font-weight: 700;
-  letter-spacing: -0.3px;
-  line-height: 1.35;
-  word-break: break-word;
+  margin-bottom: 2px;
+  font-size: var(--icell-text-lg);
+  font-weight: var(--icell-weight-heavy);
+  letter-spacing: var(--icell-tracking-tight);
+  line-height: 1.3;
+  overflow-wrap: anywhere;
 }
 
 .detail-card-subtitle {
-  color: #8ea2b4;
-  font-size: 11px;
+  font-size: var(--icell-text-sm);
+  color: var(--icell-text-2);
 }
 
 .detail-card-badge {
-  background: rgba(0, 102, 204, 0.2);
-  color: #00b8ff;
-  padding: 4px 10px;
-  border-radius: 6px;
-  font-size: 11px;
-  font-weight: 600;
-  border: 1px solid rgba(0, 102, 204, 0.4);
+  flex-shrink: 0;
+  padding: 3px 10px;
+  border: 1px solid transparent;
+  border-radius: var(--icell-radius-pill);
+  font-size: var(--icell-text-sm);
+  font-weight: var(--icell-weight-semibold);
+  white-space: nowrap;
 }
 
 .detail-card-metrics {
   display: grid;
-  grid-template-columns: 1fr;
-  gap: 12px;
+  gap: 6px;
 }
 
 .metric {
   display: flex;
-  justify-content: space-between;
   align-items: center;
-  padding: 12px;
-  background: rgba(0, 102, 204, 0.05);
-  border-left: 3px solid #0066cc;
-  border-radius: 4px;
+  gap: var(--icell-space-2);
+  padding: 10px var(--icell-space-3);
+  background-color: rgba(255, 255, 255, 0.04);
+  border-radius: calc(var(--icell-radius-sm) * var(--icell-corner-scale));
+  corner-shape: var(--icell-corner-shape);
 }
 
 .metric-label {
-  color: #7a8c99;
-  font-size: 11px;
-  font-weight: 600;
-  text-transform: uppercase;
-  letter-spacing: 0.5px;
   flex: 1;
+  font-size: var(--icell-text-md);
+  color: var(--icell-text-2);
 }
 
 .metric-value {
-  color: #00b8ff;
-  font-size: 16px;
-  font-weight: 700;
+  font-size: var(--icell-text-base);
+  font-weight: var(--icell-weight-bold);
+  color: var(--icell-text);
   text-align: right;
-  flex: 1;
 }
 
 .metric-unit {
-  color: #7a8c99;
-  font-size: 11px;
-  font-weight: 500;
-  text-align: right;
-  min-width: 40px;
+  min-width: 36px;
+  font-size: var(--icell-text-sm);
+  color: var(--icell-text-3);
 }
 
+/* Nothing selected yet, or no data for the selection: a quiet centred note
+ * in the empty panel ("No Selection", as in an inspector) */
 .details-empty {
-  background: rgba(0, 102, 204, 0.05);
-  border: 2px dashed #2a3847;
-  border-radius: 10px;
-  padding: 40px 20px;
-  text-align: center;
-  color: #7a8c99;
-  font-size: 14px;
-  min-height: 200px;
   display: flex;
+  flex: 1;
   align-items: center;
   justify-content: center;
+  min-height: 200px;
+  padding: var(--icell-space-10) var(--icell-space-5);
+  font-size: var(--icell-text-md);
+  color: var(--icell-text-3);
+  text-align: center;
 }
 
-.download-btn {
-  background: linear-gradient(135deg, var(--icell-accent) 0%, var(--icell-accent-strong) 100%);
-  color: white;
-  border: none;
-  padding: 12px 24px;
-  font-size: 14px;
-  font-weight: 600;
-  border-radius: var(--icell-radius-control);
-  cursor: pointer;
-  transition: all 0.2s ease;
-  letter-spacing: 0.3px;
+.empty-state {
+  font-size: var(--icell-text-md);
+  color: var(--icell-text-3);
 }
 
-.download-btn:hover:not(:disabled) {
-  box-shadow: var(--icell-shadow-accent);
-  transform: translateY(-2px);
-}
+@media (max-width: 960px) {
+  .seeding-summary-container {
+    grid-template-columns: minmax(0, 1fr);
+  }
 
-.download-btn.secondary {
-  background: var(--icell-panel);
-  color: var(--icell-text);
-  border: 1px solid var(--icell-border-strong);
-}
-
-.download-btn.secondary:hover {
-  background: var(--icell-border);
-  color: var(--icell-accent);
-  border-color: var(--icell-accent);
+  .details-column {
+    max-height: none;
+  }
 }
 
 @media (max-width: 768px) {
@@ -351,36 +273,11 @@
     flex-direction: column;
     align-items: flex-start;
   }
-
-  .summary-mode-switch {
-    width: 100%;
-  }
-}
-
-@media (max-width: 960px) {
-  .seeding-summary-container {
-    grid-template-columns: 1fr;
-    gap: 0;
-  }
-
-  .plate-column {
-    border-right: none;
-    border-bottom: 1px solid var(--icell-border);
-  }
-
-  .details-column {
-    max-height: none;
-  }
-
-  .plate-viewer-container {
-    padding: 18px;
-  }
 }
 
 @media (max-width: 560px) {
   .metric {
     flex-wrap: wrap;
-    gap: 6px 10px;
   }
 
   .metric-value,

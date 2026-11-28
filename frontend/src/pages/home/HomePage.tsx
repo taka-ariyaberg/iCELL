@@ -7,7 +7,7 @@ import {
   ImportFilesIcon,
   NewProjectIcon,
   PlateIcon,
-} from './HomeIcons';
+} from '../../components/icons/AppIcons';
 import { PlatePreview } from './PlatePreview';
 import '../../styles/HomePage.css';
 
@@ -28,7 +28,7 @@ const CAPABILITIES: ReadonlyArray<{ title: string; text: string; icon: React.Rea
   {
     title: 'Per-well volumes & mastermix',
     text: 'Dispense volumes for every well and total mastermix recipes from your seeding parameters.',
-    icon: <FlaskIcon />,
+    icon: <FlaskIcon strokeWidth={1.75} />,
   },
   {
     title: 'Machine-ready CSV exports',
@@ -70,7 +70,7 @@ const HomeAction: React.FC<HomeActionProps> = ({ id, variant, title, description
       >
         {title}
       </button>
-      <span className="home-action-arrow" aria-hidden="true"><ArrowRightIcon /></span>
+      <span className="home-action-arrow" aria-hidden="true"><ArrowRightIcon strokeWidth={1.75} /></span>
     </div>
     <p id={`${id}-desc`} className="home-action-desc">{description}</p>
   </div>
@@ -81,14 +81,13 @@ export const HomePage: React.FC<HomePageProps> = ({ onNewProject, onImportFiles 
     <div className="home-shell">
       <div className="home-hero">
         <div className="home-copy">
-          <p className="home-eyebrow">Complete Cell Painting calculator</p>
           <h2 className="home-title">
-            Every well, <span className="home-title-accent">calculated.</span>
+            Interactive <span className="home-title-accent">Cell&nbsp;Painting</span> calculator
           </h2>
           <p className="home-lead">
             From cell seeding to dye mastermixes: lay out your plate and iCELL computes
             per-well dispense volumes, mastermix recipes and machine-readable
-            instructions — no spreadsheets.
+            instructions.
           </p>
 
           <div className="home-actions">

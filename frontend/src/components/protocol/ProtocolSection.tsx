@@ -5,6 +5,7 @@ import {
   generateDyeColor,
 } from '../plate/PlateVisualization';
 import { ViewModeSwitch } from '../inputs/ViewModeSwitch';
+import { DownloadIcon } from '../icons/AppIcons';
 import { downloadFile } from '../../utils/export/exportUtils';
 import { buildDownloadFilenameFromBase } from '../../utils/export/downloadFilenames';
 import {
@@ -344,19 +345,37 @@ export const ProtocolSection: React.FC<ProtocolSectionProps> = ({
       : {}
   ) as React.CSSProperties;
 
+  // The plate's Interactions panel: what a click does here.
+  const protocolInteractions = (
+    <ul className="interactions-notes">
+      <li>
+        {protocolMode === 'cells'
+          ? 'Click a colored region to open its cell preparation card.'
+          : 'Click a colored dye region to open its mastermix card.'}
+      </li>
+      <li>
+        {mode === 'dye'
+          ? 'Use Cells / Dyes to switch between the two protocol maps.'
+          : 'The plate view matches the same layout and scale as the design workbench.'}
+      </li>
+    </ul>
+  );
+
   return (
     <section className="results-section protocol-section">
       <div className="protocol-header">
         <div className="protocol-header-copy">
-          <h3>🧭 Protocol Navigator</h3>
+          <h3>Protocol Navigator</h3>
         </div>
         <div className="protocol-actions">
-          <button onClick={handleDownloadInstructions} className="download-btn secondary protocol-action-btn">
-            📥 Download Instructions
+          <button onClick={handleDownloadInstructions} className="download-btn">
+            <DownloadIcon size={14} />
+            Download Instructions
           </button>
           {hasIMetaDownload && onDownloadIMeta && (
-            <button onClick={onDownloadIMeta} className="download-btn secondary protocol-action-btn">
-              🧾 Download iMETA.csv
+            <button onClick={onDownloadIMeta} className="download-btn">
+              <DownloadIcon size={14} />
+              Download iMETA.csv
             </button>
           )}
         </div>
@@ -384,6 +403,7 @@ export const ProtocolSection: React.FC<ProtocolSectionProps> = ({
               groups={cellPlateGroups}
               designMode="cells"
               hideLegend
+              interactionsHelp={protocolInteractions}
               onExternalToggle={handleCellWellSelect}
             />
           ) : (
@@ -398,6 +418,7 @@ export const ProtocolSection: React.FC<ProtocolSectionProps> = ({
               dyePrograms={dyePlatePrograms}
               designMode="dyes"
               hideLegend
+              interactionsHelp={protocolInteractions}
               onExternalToggle={handleDyeWellSelect}
             />
           )}
@@ -439,18 +460,6 @@ export const ProtocolSection: React.FC<ProtocolSectionProps> = ({
                   </div>
                 )}
               </div>
-            </div>
-            <div className="legend-section">
-              <h4>Interactions</h4>
-              <p className="legend-text">
-                {protocolMode === 'cells'
-                  ? '• Click a colored region to open its cell preparation card.'
-                  : '• Click a colored dye region to open its mastermix card.'}
-                <br />
-                {mode === 'dye'
-                  ? '• Use Cells / Dyes to switch between the two protocol maps.'
-                  : '• The plate view matches the same layout and scale as the design workbench.'}
-              </p>
             </div>
           </div>
         </div>

@@ -1,123 +1,183 @@
+/* The interactive plate: toolbar (zoom and the Interactions panel), the plate
+ * itself (a dark slab with flat wells), the hover tooltip and the legend. Well
+ * fills and the selection ring are data colours set inline by
+ * PlateVisualization.tsx; empty wells are painted here. */
+
 .plate-container {
-  background-color: var(--icell-bg);
-  padding: 20px;
-  border-radius: var(--icell-radius-panel);
   display: flex;
   flex-direction: column;
-  gap: 20px;
+  gap: var(--icell-space-4);
   flex: 1;
   min-width: 0;
   min-height: 0;
-  overflow-y: auto;
-  scrollbar-width: thin;
-  scrollbar-color: #2a3847 transparent;
 }
 
-.plate-container::-webkit-scrollbar {
-  width: 5px;
-}
-
-.plate-container::-webkit-scrollbar-track {
-  background: transparent;
-}
-
-.plate-container::-webkit-scrollbar-thumb {
-  background: var(--icell-border);
-  border-radius: 10px;
-}
-
-.plate-container::-webkit-scrollbar-thumb:hover {
-  background: var(--icell-border-strong);
-}
-
+/* Toolbar */
 .plate-controls {
   display: flex;
   justify-content: space-between;
   align-items: center;
-  padding-bottom: 16px;
-  border-bottom: 1px solid var(--icell-panel);
+  gap: var(--icell-space-4);
+}
+
+.plate-tools {
+  display: flex;
+  align-items: center;
+  gap: var(--icell-space-2);
 }
 
 .zoom-controls {
-  display: flex;
+  display: inline-flex;
   align-items: center;
-  gap: 12px;
-  background-color: var(--icell-panel);
-  padding: 8px 12px;
-  border-radius: var(--icell-radius-control);
-  border: 1px solid var(--icell-border);
+  gap: 2px;
+  height: var(--icell-control-height-sm);
+  padding: 0 3px;
+  background-color: var(--icell-surface-3);
+  border-radius: var(--icell-radius-pill);
 }
 
 .zoom-btn {
-  padding: 4px 8px;
-  font-size: 16px;
-  background-color: var(--icell-surface);
-  border: 1px solid var(--icell-border-strong);
-  color: var(--icell-text-muted);
-  min-width: 32px;
-  border-radius: var(--icell-radius-tag);
+  width: 26px;
+  min-height: 26px;
+  height: 26px;
+  padding: 0;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  background-color: transparent;
+  color: var(--icell-text-2);
 }
 
-.zoom-btn:hover {
-  background-color: var(--icell-border);
-  border-color: var(--icell-accent);
-  color: var(--icell-accent);
+.zoom-btn:hover:not(:disabled) {
+  background-color: var(--icell-surface-5);
+  color: var(--icell-text);
 }
 
 .zoom-level {
-  min-width: 50px;
+  min-width: 44px;
   text-align: center;
-  font-size: 13px;
-  color: var(--icell-text-muted);
-  font-weight: 500;
+  font-size: var(--icell-text-md);
+  font-weight: var(--icell-weight-semibold);
+  color: var(--icell-text);
 }
 
 .plate-info {
-  font-size: 12px;
-  color: var(--icell-text-dim);
-  text-transform: uppercase;
-  letter-spacing: 0.5px;
+  font-size: var(--icell-text-md);
+  font-weight: var(--icell-weight-medium);
+  color: var(--icell-text-2);
 }
 
+/* Interactions: a toolbar button that opens a floating panel with the shortcuts */
+.interactions {
+  position: relative;
+}
+
+.interactions-trigger {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: var(--icell-control-height-sm);
+  padding: 0 var(--icell-space-3);
+  background-color: var(--icell-surface-3);
+  color: var(--icell-text-2);
+  font-size: var(--icell-text-md);
+  font-weight: var(--icell-weight-semibold);
+}
+
+.interactions-trigger:hover:not(:disabled),
+.interactions-trigger.is-open {
+  background-color: var(--icell-surface-5);
+  color: var(--icell-text);
+}
+
+.interactions-panel {
+  position: absolute;
+  top: calc(100% + var(--icell-space-2));
+  left: 0;
+  z-index: 50;
+  width: 460px;
+  max-width: calc(100vw - 2 * var(--icell-space-4));
+  padding: var(--icell-space-3) var(--icell-space-4) var(--icell-space-5) var(--icell-space-5);
+  background-color: rgba(40, 40, 40, 0.88);
+  -webkit-backdrop-filter: blur(24px) saturate(160%);
+  backdrop-filter: blur(24px) saturate(160%);
+  border-radius: calc(var(--icell-radius-lg) * var(--icell-corner-scale));
+  corner-shape: var(--icell-corner-shape);
+  box-shadow: var(--icell-shadow-menu);
+  transform-origin: top left;
+  animation: popover-in 180ms var(--icell-ease-out);
+}
+
+.interactions-panel[hidden] {
+  display: none;
+}
+
+.interactions-panel-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: var(--icell-space-2);
+}
+
+.interactions-panel-head h4 {
+  font-size: var(--icell-text-base);
+  font-weight: var(--icell-weight-bold);
+  color: var(--icell-text);
+}
+
+.interactions-close {
+  width: var(--icell-control-height-xs);
+  min-height: var(--icell-control-height-xs);
+  padding: 0;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  background-color: transparent;
+  color: var(--icell-text-3);
+}
+
+.interactions-close:hover:not(:disabled) {
+  background-color: var(--icell-surface-5);
+  color: var(--icell-text);
+}
+
+/* Plain notes in the panel (plates that explain their own clicks) */
+.interactions-notes {
+  display: grid;
+  gap: 6px;
+  padding-left: var(--icell-space-4);
+  font-size: var(--icell-text-md);
+  line-height: 1.5;
+  color: var(--icell-text-2);
+}
+
+@keyframes popover-in {
+  from { opacity: 0; transform: translateY(-4px) scale(0.98); }
+  to { opacity: 1; transform: none; }
+}
+
+/* The plate sits on a dark, recessed canvas and is centred on it; auto margins
+ * drop to zero when the plate is larger than the canvas, so a big plate
+ * scrolls from its first column. In the Plate Designer the canvas also fills
+ * the panel's free height (results panels keep it at the plate's height). */
 .plate-grid-wrapper {
+  display: flex;
   overflow: auto;
-  max-width: 100%;
-  border: 1px solid var(--icell-panel);
-  border-radius: var(--icell-radius-panel);
-  padding: 8px;
-  background-color: var(--icell-bg-alt);
-  scrollbar-width: thin;
-  scrollbar-color: #2a3847 transparent;
+  padding: var(--icell-space-4);
+  background-color: #0b0b0b;
+  border-radius: calc(var(--icell-radius-md) * var(--icell-corner-scale));
+  corner-shape: var(--icell-corner-shape);
+  box-shadow: inset 0 0 0 1px var(--icell-line-subtle), inset 0 2px 12px rgba(0, 0, 0, 0.6);
 }
 
-.plate-grid-wrapper::-webkit-scrollbar {
-  width: 5px;
-  height: 5px;
-}
-
-.plate-grid-wrapper::-webkit-scrollbar-track {
-  background: transparent;
-}
-
-.plate-grid-wrapper::-webkit-scrollbar-thumb {
-  background: var(--icell-border);
-  border-radius: 10px;
-}
-
-.plate-grid-wrapper::-webkit-scrollbar-thumb:hover {
-  background: var(--icell-border-strong);
-}
-
-.plate-grid-wrapper::-webkit-scrollbar-corner {
-  background: transparent;
+.plate-section .plate-grid-wrapper {
+  flex: 1 0 auto;
 }
 
 .plate-grid {
   display: grid;
   gap: 4px;
-  padding: 12px;
-  background-color: rgba(0, 184, 255, 0.03);
-  border-radius: var(--icell-radius-control);
+  margin: auto;
   width: fit-content;
   user-select: none;
 }
@@ -126,9 +186,9 @@
   display: flex;
   align-items: center;
   justify-content: center;
-  font-weight: 600;
-  font-size: 11px;
-  color: var(--icell-accent);
+  font-weight: var(--icell-weight-semibold);
+  font-size: var(--icell-text-xs);
+  color: var(--icell-text-3);
   padding: 2px;
 }
 
@@ -136,45 +196,36 @@
   background-color: transparent;
 }
 
-.col-header {
-  min-width: 28px;
-  min-height: 24px;
-}
-
-.row-header {
-  min-width: 24px;
-  min-height: 28px;
-}
-
+/* Wells: flat fills with no edge line */
 .well {
   display: flex;
   align-items: center;
   justify-content: center;
-  border: 1px solid var(--icell-border-strong);
-  border-radius: var(--icell-radius-tag);
+  border-radius: calc(30% * var(--icell-corner-scale));
+  corner-shape: var(--icell-corner-shape);
   cursor: pointer;
   font-size: 8px;
-  font-weight: 600;
-  background-color: rgba(255, 255, 255, 0.05);
-  transition: all 0.1s ease;
+  font-weight: var(--icell-weight-semibold);
   user-select: none;
   position: relative;
   overflow: hidden;
+  transition:
+    background-color var(--icell-duration-fast) var(--icell-ease),
+    box-shadow var(--icell-duration-fast) var(--icell-ease),
+    filter var(--icell-duration-fast) var(--icell-ease);
 }
 
-.well:hover {
-  border-color: var(--icell-accent);
-  box-shadow: 0 0 8px rgba(0, 184, 255, 0.2), inset 0 0 4px rgba(0, 184, 255, 0.1);
+.well.empty {
+  background-color: rgba(255, 255, 255, 0.08);
 }
 
-.well.selected {
-  border-color: var(--icell-accent);
-  border-width: 2px;
-  box-shadow: 0 0 12px rgba(0, 184, 255, 0.4), inset 0 0 6px rgba(0, 184, 255, 0.2);
+.well.empty:hover {
+  background-color: rgba(255, 255, 255, 0.18);
 }
 
-/* Gloss sphere overlay — makes dye-assigned wells look like deep glossy beads */
-
+.well.assigned:hover {
+  filter: brightness(1.18);
+}
 
 .well-label {
   z-index: 3;
@@ -194,84 +245,161 @@
   pointer-events: none;
 }
 
+/* Hover tooltip */
 .well-hover-tooltip {
   position: fixed;
   z-index: 1000;
   min-width: 150px;
-  max-width: 220px;
-  padding: 10px 12px;
-  border-radius: 10px;
-  background: rgba(9, 14, 22, 0.96);
-  border: 1px solid rgba(0, 184, 255, 0.22);
-  box-shadow: 0 14px 34px rgba(0, 0, 0, 0.35);
+  max-width: 240px;
+  padding: var(--icell-space-2) var(--icell-space-3);
+  border-radius: calc(var(--icell-radius-sm) * var(--icell-corner-scale));
+  corner-shape: var(--icell-corner-shape);
+  background-color: rgba(36, 36, 36, 0.94);
+  box-shadow: var(--icell-shadow-menu);
+  backdrop-filter: blur(12px);
   pointer-events: none;
-  backdrop-filter: blur(10px);
 }
 
 .well-hover-tooltip-title {
-  color: #f5fbff;
-  font-size: 12px;
-  font-weight: 700;
-  margin-bottom: 4px;
+  color: var(--icell-text);
+  font-size: var(--icell-text-md);
+  font-weight: var(--icell-weight-bold);
+  margin-bottom: 2px;
 }
 
 .well-hover-tooltip-line {
-  color: #9ab2c4;
-  font-size: 11px;
-  line-height: 1.4;
+  color: var(--icell-text-2);
+  font-size: var(--icell-text-sm);
+  line-height: 1.45;
 }
 
-.plate-legend {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 20px;
-  padding: 16px;
-  background-color: var(--icell-panel);
-  border-radius: var(--icell-radius-control);
-  border: 1px solid var(--icell-border);
-}
-
+/* Legend: what each colour on the plate means, under the canvas */
 .legend-section h4 {
-  font-size: 12px;
-  color: var(--icell-accent);
-  margin-bottom: 12px;
-  text-transform: uppercase;
-  letter-spacing: 0.5px;
+  font-size: var(--icell-text-md);
+  font-weight: var(--icell-weight-bold);
+  color: var(--icell-text);
+  margin-bottom: var(--icell-space-3);
 }
 
 .legend-items {
   display: flex;
-  gap: 16px;
+  gap: var(--icell-space-2) var(--icell-space-5);
   flex-wrap: wrap;
+  align-items: flex-start;
 }
 
 .legend-item {
   display: flex;
   align-items: center;
-  gap: 6px;
-  font-size: 12px;
-  color: var(--icell-text-muted);
+  gap: var(--icell-space-2);
+  font-size: var(--icell-text-md);
+  font-weight: var(--icell-weight-medium);
+  color: var(--icell-text);
 }
 
-.legend-text {
-  font-size: 12px;
-  color: var(--icell-text-muted);
-  line-height: 1.6;
-  margin: 0;
+.legend-swatch {
+  flex-shrink: 0;
+  width: 12px;
+  height: 12px;
+  border-radius: 4px;
+}
+
+.legend-swatch--empty {
+  background-color: rgba(255, 255, 255, 0.08);
+  box-shadow: inset 0 0 0 1px var(--icell-line);
+}
+
+.legend-count {
+  color: var(--icell-text-3);
+  font-size: var(--icell-text-sm);
+}
+
+.legend-empty-note {
+  color: var(--icell-text-3);
+  font-size: var(--icell-text-sm);
+}
+
+/* Dye view of the legend: each group with its programmes nested under it */
+.legend-group {
+  font-size: var(--icell-text-md);
+  margin-bottom: var(--icell-space-2);
+}
+
+.legend-group-head {
+  display: flex;
+  align-items: center;
+  gap: var(--icell-space-2);
+  font-weight: var(--icell-weight-semibold);
+}
+
+.legend-group-head--empty {
+  color: var(--icell-text-3);
+}
+
+.legend-dye-list {
+  margin: var(--icell-space-1) 0 0 6px;
+  padding-left: var(--icell-space-4);
+  border-left: 1px solid var(--icell-line);
+}
+
+.legend-dye {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: var(--icell-text-sm);
+  color: var(--icell-text-2);
+  line-height: 1.7;
+}
+
+.legend-dye--none {
+  color: var(--icell-text-3);
+}
+
+.legend-dye-swatch {
+  flex-shrink: 0;
+  width: 10px;
+  height: 10px;
+  border-radius: 3px;
+}
+
+/* Shortcut list (inside the Interactions panel) */
+.shortcut-list {
+  list-style: none;
+  display: grid;
+  gap: 6px;
+}
+
+.shortcut-list li {
+  display: grid;
+  grid-template-columns: 136px 1fr;
+  align-items: center;
+  gap: var(--icell-space-3);
+  font-size: var(--icell-text-md);
+  color: var(--icell-text-2);
+}
+
+.shortcut-keys {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  color: var(--icell-text-3);
+  font-size: var(--icell-text-sm);
+}
+
+.shortcut-keys .shortcut-word {
+  color: var(--icell-text);
+  font-weight: var(--icell-weight-semibold);
+  font-size: var(--icell-text-md);
 }
 
 @media (max-width: 768px) {
   .plate-controls {
     flex-direction: column;
     align-items: flex-start;
-    gap: 12px;
+    gap: var(--icell-space-3);
   }
 
   .plate-grid-wrapper {
     max-height: 400px;
-  }
-
-  .plate-legend {
-    grid-template-columns: 1fr;
   }
 }
