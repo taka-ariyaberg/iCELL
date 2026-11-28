@@ -44,16 +44,18 @@ export function useDesignKeyboard({
   useEffect(() => {
     const handler = (e: KeyboardEvent) => {
       if (!isActive) return;
+      // Undo/redo: Shift on Windows and Linux, or Caps Lock, makes e.key "Z"
+      const isZ = e.key.toLowerCase() === 'z';
       const inInput = document.activeElement instanceof HTMLInputElement ||
                       document.activeElement instanceof HTMLTextAreaElement ||
                       document.activeElement instanceof HTMLSelectElement;
-      if ((e.metaKey || e.ctrlKey) && e.key === 'z' && !e.shiftKey) {
+      if ((e.metaKey || e.ctrlKey) && isZ && !e.shiftKey) {
         if (inInput) return; // let the browser handle native undo in inputs
         e.preventDefault();
         usePlateStore.getState().undo();
         return;
       }
-      if ((e.metaKey || e.ctrlKey) && e.key === 'z' && e.shiftKey) {
+      if ((e.metaKey || e.ctrlKey) && isZ && e.shiftKey) {
         if (inInput) return;
         e.preventDefault();
         usePlateStore.getState().redo();

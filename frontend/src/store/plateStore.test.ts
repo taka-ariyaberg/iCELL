@@ -1,5 +1,5 @@
 import { describe, it, expect, vi, beforeEach } from 'vitest';
-import { usePlateStore, GroupNameCollisionError } from './plateStore';
+import { usePlateStore, GroupNameCollisionError, suggestGroupName } from './plateStore';
 
 function resetStore() {
   usePlateStore.setState({
@@ -216,5 +216,45 @@ describe('cell metadata', () => {
     expect(usePlateStore.getState().groups['A']).toEqual({
       name: 'A', density: 500, cellLine: 'MCF7', modification: 'KO', passage: 'P3', viability: 88,
     });
+  });
+});
+
+describe('well selection by range', () => {
+  beforeEach(resetStore);
+
+  it('selectAll covers every well of a 96-well plate', () => {
+    usePlateStore.getState().selectAll();
+    const selected = usePlateStore.getState().selectedWells;
+    expect(selected.size).toBe(96);
+    expect(selected.has('A1')).toBe(true);
+    expect(selected.has('H12')).toBe(true);
+  });
+
+  it('selectAll names rows after Z AA, AB, … on tall custom plates', () => {
+    usePlateStore.setState({ plateType: '27,2' });
+    usePlateStore.getState().selectAll();
+    const selected = usePlateStore.getState().selectedWells;
+    expect(selected.size).toBe(54);
+    expect(selected.has('AA2')).toBe(true);
+    expect(selected.has('[2')).toBe(false);
+  });
+
+  it('selectWellRange crosses from Z into AA', () => {
+    usePlateStore.setState({ plateType: '27,2' });
+    usePlateStore.getState().selectWellRange('Z1', 'AA2');
+    expect([...usePlateStore.getState().selectedWells].sort()).toEqual(['AA1', 'AA2', 'Z1', 'Z2']);
+  });
+});
+
+describe('suggestGroupName', () => {
+  it('suggests "Group N+1" when there are N groups', () => {
+    expect(suggestGroupName([])).toBe('Group 1');
+    expect(suggestGroupName(['Group 1', 'Group 2'])).toBe('Group 3');
+    expect(suggestGroupName(['Control', 'Treated'])).toBe('Group 3');
+  });
+
+  it('never suggests a name that is already taken', () => {
+    expect(suggestGroupName(['Group 2', 'Group 3'])).toBe('Group 4');
+    expect(suggestGroupName(['Group 1', 'Group 3', 'Group 4'])).toBe('Group 5');
   });
 });

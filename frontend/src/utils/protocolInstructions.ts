@@ -102,7 +102,9 @@ export function parseProtocolSteps(
 }
 
 export function splitProtocolDetail(detail: string): ProtocolSummaryEntry | null {
-  const separatorIndex = detail.indexOf(':');
+  // The engine writes "label: value"; a colon without a space after it belongs
+  // to the label (e.g. a dye named "Phalloidin 1:500").
+  const separatorIndex = detail.indexOf(': ');
   if (separatorIndex <= 0 || separatorIndex >= detail.length - 1) return null;
   return {
     label: detail.slice(0, separatorIndex).trim(),

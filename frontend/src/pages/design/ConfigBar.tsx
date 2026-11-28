@@ -148,7 +148,7 @@ export const ConfigBar = ({
         <div>
           <div style={S.label}>Mode</div>
           <div style={{ display: 'flex', gap: '4px' }}>
-            <button type="button" onClick={() => setMode('no_dye')} disabled={isLoading} style={modeBtn('no_dye')}>
+            <button type="button" onClick={() => { setMode('no_dye'); setDesignMode('cells'); }} disabled={isLoading} style={modeBtn('no_dye')}>
               Cells only
             </button>
             <button type="button" onClick={() => { setMode('dye'); setDesignMode('cells'); }} disabled={isLoading} style={modeBtn('dye')}>

@@ -36,17 +36,19 @@ export const DyeAssignmentModal = ({
   onAssign,
   onClose,
 }: DyeAssignmentModalProps) => {
-  const currentDyes = savedPrograms.find((p) => p.name === dyeProgramInput)?.dyes || [];
+  // Programs are saved under the trimmed name, the name the wells get (see DesignPage.handleSetDye).
+  const programName = dyeProgramInput.trim();
+  const currentDyes = savedPrograms.find((p) => p.name === programName)?.dyes || [];
 
   const addDyeToProgram = () => {
     const canAdd =
       draft.dyeName.trim() !== '' &&
       draft.stockConcentration > 0 &&
       draft.finalConcentration > 0;
-    if (!canAdd || !dyeProgramInput) return;
-    const updated = savedPrograms.some((p) => p.name === dyeProgramInput)
-      ? savedPrograms.map((p) => p.name === dyeProgramInput ? { ...p, dyes: [...p.dyes, draft] } : p)
-      : [...savedPrograms, { name: dyeProgramInput, dyes: [draft] }];
+    if (!canAdd || !programName) return;
+    const updated = savedPrograms.some((p) => p.name === programName)
+      ? savedPrograms.map((p) => p.name === programName ? { ...p, dyes: [...p.dyes, draft] } : p)
+      : [...savedPrograms, { name: programName, dyes: [draft] }];
     setSavedPrograms(updated);
     setSavedProgramNames(updated.map((p) => p.name));
     localStorage.setItem(SAVED_PROGRAMS_KEY, JSON.stringify(updated));
@@ -55,7 +57,7 @@ export const DyeAssignmentModal = ({
 
   const removeDyeFromProgram = (idx: number) => {
     const updated = savedPrograms.map((p) =>
-      p.name === dyeProgramInput ? { ...p, dyes: p.dyes.filter((_, i) => i !== idx) } : p,
+      p.name === programName ? { ...p, dyes: p.dyes.filter((_, i) => i !== idx) } : p,
     );
     setSavedPrograms(updated);
     localStorage.setItem(SAVED_PROGRAMS_KEY, JSON.stringify(updated));
@@ -63,8 +65,8 @@ export const DyeAssignmentModal = ({
 
   const handleAssignDye = () => {
     // Ensure the program exists in savedPrograms (even with no dyes yet).
-    if (dyeProgramInput && !savedPrograms.some((p) => p.name === dyeProgramInput)) {
-      const updated = [...savedPrograms, { name: dyeProgramInput, dyes: [] }];
+    if (programName && !savedPrograms.some((p) => p.name === programName)) {
+      const updated = [...savedPrograms, { name: programName, dyes: [] }];
       setSavedPrograms(updated);
       setSavedProgramNames(updated.map((p) => p.name));
       localStorage.setItem(SAVED_PROGRAMS_KEY, JSON.stringify(updated));

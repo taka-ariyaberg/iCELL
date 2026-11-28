@@ -1,4 +1,5 @@
 import type { GroupDefinition } from '../../store/plateStore';
+import type { ConfigInput } from '../../services/apiClient';
 
 const SUPERSCRIPT: Record<string, string> = {
   '0': '⁰', '1': '¹', '2': '²', '3': '³', '4': '⁴',
@@ -70,4 +71,17 @@ export function computeConfirmWarnings({
   }
 
   return warnings;
+}
+
+/** UI labels of the seeding parameters left empty (an emptied number field
+ *  arrives as NaN), in Parameters-panel order. */
+export function blankParameterLabels(config: ConfigInput): string[] {
+  const fields: Array<[string, number | undefined]> = [
+    ['Stock Cell Concentration', config.stock_cell_concentration],
+    ['Overage', config.overage_fraction],
+    ['Final Well Volume', config.final_well_volume_ul],
+    ['Dead Volume – Cell Suspension', config.dead_volume_cells_ul],
+    ...(config.mode === 'dye' ? [['Dead Volume – Dye', config.dead_volume_dye_ul] as [string, number | undefined]] : []),
+  ];
+  return fields.filter(([, value]) => !Number.isFinite(value)).map(([label]) => label);
 }

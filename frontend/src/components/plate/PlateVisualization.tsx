@@ -1,6 +1,7 @@
 import React, { useState, useRef } from 'react';
 import { usePlateStore } from '../../store/plateStore';
 import { PlateLegend } from './PlateLegend';
+import { rowLabel } from '../../utils/wellNames';
 import '../../styles/PlateVisualization.css';
 
 interface PlateVisualizationProps {
@@ -138,9 +139,7 @@ export const PlateVisualization: React.FC<PlateVisualizationProps> = ({
     rows = r; cols = c;
   }
 
-  const letters = Array.from({ length: rows }, (_, i) =>
-    String.fromCharCode(65 + i)
-  );
+  const letters = Array.from({ length: rows }, (_, i) => rowLabel(i));
 
   // Generate colors for all defined groups while avoiding collisions in the current set.
   const definedGroupNames = groups ? Object.keys(groups) : [];
@@ -190,17 +189,17 @@ export const PlateVisualization: React.FC<PlateVisualizationProps> = ({
     const isAlt = event.altKey;
 
     if (isShift) {
-      setDragStart(well);
-      setDragMode('select');
+      // Shift+drag starts on mouse-down and ends on mouse-up. Starting it again
+      // on the click that follows left a drag running with no button held, so
+      // moving the pointer kept selecting wells.
+      return;
     } else if (isAlt) {
       if (designMode === 'dyes') {
         // In dyes mode: alt+click clears dye assignment AND deselects that well
         clearDyeProgram(well);
         deselectWell(well);
-      } else {
-        setDragStart(well);
-        setDragMode('deselect');
       }
+      // In cells mode Alt+drag is handled by mouse-down/enter/up, as Shift+drag is.
     } else if (designMode === 'dyes') {
       if (selectedWells.has(well)) {
         // Already selected → remove from selection
@@ -224,12 +223,14 @@ export const PlateVisualization: React.FC<PlateVisualizationProps> = ({
     const isAlt = event.altKey;
 
     if (isShift) {
-      captureSnapshot();
+      // Selecting isn't recorded in undo history, so no snapshot here.
       setDragStart(well);
       setDragMode('select');
       event.preventDefault();
     } else if (isAlt) {
-      captureSnapshot();
+      // Alt+drag changes wells or dyes, so record an undo step first. The
+      // results-page viewers only change their own selection.
+      if (!isViewerMode) captureSnapshot();
       setDragStart(well);
       setDragMode('deselect');
       event.preventDefault();

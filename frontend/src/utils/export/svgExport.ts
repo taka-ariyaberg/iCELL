@@ -11,6 +11,7 @@
 
 import { generateColors, generateDyeColor } from './colorPalette';
 import { PlateExportData, getPlateDimensions } from './plateLayout';
+import { rowLabel } from '../wellNames';
 
 // ── Shared SVG building blocks ────────────────────────────────────────────────
 
@@ -76,9 +77,14 @@ function svgLegendSwatch(x: number, y: number, color: string, hasDye: boolean, r
   return out;
 }
 
+/** Escape free text (group and dye program names) for an SVG text node. */
+function escapeXml(text: string): string {
+  return text.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+}
+
 function svgLegendText(x: number, y: number, label: string, sub = ''): string {
-  let out = `  <text x="${x}" y="${y + 8}" font-size="11" fill="#e0e6ee" font-weight="600" font-family="Arial,sans-serif">${label}</text>\n`;
-  if (sub) out += `  <text x="${x}" y="${y + 22}" font-size="9.5" fill="#7a8c99" font-family="Arial,sans-serif">${sub}</text>\n`;
+  let out = `  <text x="${x}" y="${y + 8}" font-size="11" fill="#e0e6ee" font-weight="600" font-family="Arial,sans-serif">${escapeXml(label)}</text>\n`;
+  if (sub) out += `  <text x="${x}" y="${y + 22}" font-size="9.5" fill="#7a8c99" font-family="Arial,sans-serif">${escapeXml(sub)}</text>\n`;
   return out;
 }
 
@@ -118,7 +124,7 @@ export function generateLayoutSVG(data: PlateExportData): string {
 
   const plateX = margin + headerSize;
   const plateY = margin + titleH + headerSize;
-  const letters = Array.from({ length: rows }, (_, i) => String.fromCharCode(65 + i));
+  const letters = Array.from({ length: rows }, (_, i) => rowLabel(i));
 
   let svg = `<?xml version="1.0" encoding="UTF-8"?>\n<svg width="${svgW}" height="${svgH}" xmlns="http://www.w3.org/2000/svg">\n`;
   svg += svgDefs();
@@ -255,7 +261,7 @@ export function generateDyeSVG(data: PlateExportData): string {
 
   const plateX = margin + headerSize;
   const plateY = margin + titleH + headerSize;
-  const letters = Array.from({ length: rows }, (_, i) => String.fromCharCode(65 + i));
+  const letters = Array.from({ length: rows }, (_, i) => rowLabel(i));
   const svgH = margin + titleH + headerSize + plateH + legendH + margin;
 
   let svg = `<?xml version="1.0" encoding="UTF-8"?>\n<svg width="${svgW}" height="${svgH}" xmlns="http://www.w3.org/2000/svg">\n`;
@@ -324,7 +330,7 @@ export function generateDyeSVG(data: PlateExportData): string {
       svg += `  <rect x="${ix}" y="${iy + 3}" width="14" height="14" fill="${groupColors[g.group]}" rx="3"/>\n`;
 
       // Group name (bold) + well count (muted) — single text with tspan
-      svg += `  <text x="${ix + 20}" y="${iy + 13}" font-size="11" font-family="Arial,sans-serif"><tspan font-weight="700" fill="#e0e6ee">${g.group}</tspan><tspan fill="#666"> (${g.count}w)</tspan></text>\n`;
+      svg += `  <text x="${ix + 20}" y="${iy + 13}" font-size="11" font-family="Arial,sans-serif"><tspan font-weight="700" fill="#e0e6ee">${escapeXml(g.group)}</tspan><tspan fill="#666"> (${g.count}w)</tspan></text>\n`;
 
       // Dye rows (indented, left border)
       if (g.dyes.length > 0 || g.noDyeCount > 0) {
@@ -343,7 +349,7 @@ export function generateDyeSVG(data: PlateExportData): string {
           // Dye swatch (10×8, matches UI)
           svg += `  <rect x="${dyeX}" y="${dy + 3}" width="10" height="8" fill="${dyeColorMap[dye] || '#00b8ff'}" rx="2"/>\n`;
           // Dye name + well count
-          svg += `  <text x="${dyeX + 14}" y="${dy + 10}" font-size="10" fill="#cccccc" font-family="Arial,sans-serif">${dye}<tspan fill="#666"> (${dyeWellCount}w)</tspan></text>\n`;
+          svg += `  <text x="${dyeX + 14}" y="${dy + 10}" font-size="10" fill="#cccccc" font-family="Arial,sans-serif">${escapeXml(dye)}<tspan fill="#666"> (${dyeWellCount}w)</tspan></text>\n`;
         });
 
         // "No dye" row — cells in this group without a dye program

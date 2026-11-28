@@ -1,4 +1,5 @@
 import { create } from 'zustand';
+import { parseWell, wellName } from '../utils/wellNames';
 
 export interface GroupDefinition {
   name: string; // e.g. "Group 1", "Control", etc
@@ -282,7 +283,7 @@ export const usePlateStore = create<PlateState>((set, get) => ({
             m = { rows: r, cols: c };
           }
           if (!m) m = { rows: 8, cols: 12 };
-          return `${String.fromCharCode(65 + m.rows - 1)}${m.cols}`;
+          return wellName(m.rows - 1, m.cols - 1);
         })(),
         state.plateType
       );
@@ -545,10 +546,8 @@ function getWellRange(start: string, end: string, plateType: string): Set<string
 
   const { rows, cols } = meta;
 
-  const startRow = start.charCodeAt(0) - 65;
-  const startCol = parseInt(start.slice(1)) - 1;
-  const endRow = end.charCodeAt(0) - 65;
-  const endCol = parseInt(end.slice(1)) - 1;
+  const { rowIndex: startRow, colIndex: startCol } = parseWell(start);
+  const { rowIndex: endRow, colIndex: endCol } = parseWell(end);
 
   const minRow = Math.min(startRow, endRow);
   const maxRow = Math.max(startRow, endRow);
@@ -559,10 +558,20 @@ function getWellRange(start: string, end: string, plateType: string): Set<string
   for (let r = minRow; r <= maxRow; r++) {
     for (let c = minCol; c <= maxCol; c++) {
       if (r < rows && c < cols) {
-        wells.add(`${String.fromCharCode(65 + r)}${c + 1}`);
+        wells.add(wellName(r, c));
       }
     }
   }
 
   return wells;
+}
+
+/** Default name for a new group: "Group N+1" for N existing groups, moving on
+ *  to the next number while that name is taken (so it never joins an existing
+ *  group by accident). */
+export function suggestGroupName(existingNames: string[]): string {
+  const taken = new Set(existingNames);
+  let n = existingNames.length + 1;
+  while (taken.has(`Group ${n}`)) n += 1;
+  return `Group ${n}`;
 }

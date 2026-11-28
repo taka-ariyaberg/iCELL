@@ -6,12 +6,14 @@
  */
 
 import { PlateExportData, getPlateDimensions } from './plateLayout';
+import { rowLabel } from '../wellNames';
+import { escapeCsvValue } from '../csvExport';
 
 export function generateCellLayout(data: PlateExportData): string {
   const { plateType, wells, groups = {} } = data;
   const { rows, cols } = getPlateDimensions(plateType);
 
-  const letters = Array.from({ length: rows }, (_, i) => String.fromCharCode(65 + i));
+  const letters = Array.from({ length: rows }, (_, i) => rowLabel(i));
   const header = ['row_name', ...Array.from({ length: cols }, (_, i) => String(i + 1))];
   const lines = [header.join(',')];
 
@@ -33,7 +35,7 @@ export function generateDyeLayout(data: PlateExportData): string {
   const { plateType, dyePrograms = {} } = data;
   const { rows, cols } = getPlateDimensions(plateType);
 
-  const letters = Array.from({ length: rows }, (_, i) => String.fromCharCode(65 + i));
+  const letters = Array.from({ length: rows }, (_, i) => rowLabel(i));
   const header = ['row_name', ...Array.from({ length: cols }, (_, i) => String(i + 1))];
   const lines = [header.join(',')];
 
@@ -42,7 +44,7 @@ export function generateDyeLayout(data: PlateExportData): string {
     for (let col = 1; col <= cols; col++) {
       const well = `${letter}${col}`;
       const dye = dyePrograms[well];
-      rowValues.push(dye || '');
+      rowValues.push(escapeCsvValue(dye));
     }
     lines.push(rowValues.join(','));
   }
@@ -70,7 +72,9 @@ export function generateMetaDye(
   dyePrograms.forEach((program) => {
     if (program && program.dyes && Array.isArray(program.dyes)) {
       program.dyes.forEach((dye) => {
-        csv += `${program.name},${dye.dyeName},${dye.stockConcentration},${dye.stockUnit},${dye.finalConcentration},${dye.finalUnit}\n`;
+        csv += [
+          program.name, dye.dyeName, dye.stockConcentration, dye.stockUnit, dye.finalConcentration, dye.finalUnit,
+        ].map(escapeCsvValue).join(',') + '\n';
       });
     }
   });

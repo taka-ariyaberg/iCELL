@@ -6,6 +6,7 @@ import { ConfigInput } from '../../services/apiClient';
 import { generateCellLayout, generateDyeLayout, generateMetaDye, downloadFile } from '../../utils/export/exportUtils';
 import { serializeRecordsToCsv } from '../../utils/csvExport';
 import { buildDownloadBaseName, buildDownloadFilenameFromBase } from '../../utils/export/downloadFilenames';
+import { loadRunGroupDefinitions } from '../../utils/runSnapshot';
 import '../../styles/ResultsPage.css';
 
 interface ResultsPageProps {
@@ -36,6 +37,9 @@ export const ResultsPage: React.FC<ResultsPageProps> = ({
   onBackClick,
 }) => {
   const { groups: storeGroups, dyePrograms: storeDyePrograms } = usePlateStore();
+  // Group densities and cell details of the run on screen. The live store may
+  // have been edited since the run, or never filled (imported runs).
+  const runGroups = loadRunGroupDefinitions() ?? storeGroups;
 
   // Reconstruct wells and groups from sessionStorage (saved before processing)
   const storedWells = sessionStorage.getItem('lastProcessedWells');
@@ -64,7 +68,7 @@ export const ResultsPage: React.FC<ResultsPageProps> = ({
     projectName: configData?.project_name ?? 'iCELL',
     plateId: configData?.plate_id ?? 'Plate',
     wells,
-    groups: storeGroups,
+    groups: runGroups,
     dyePrograms,
   });
 
@@ -76,7 +80,7 @@ export const ResultsPage: React.FC<ResultsPageProps> = ({
     // config.cell_groups (build_imeta); the upload path preserves both keys.
     const usedGroupNames = new Set<string>(Object.values(wells) as string[]);
     const cellGroups: Record<string, { cell_line: string; modification: string; passage: string; viability_percent: number | string }> = {};
-    Object.values(storeGroups).forEach((g) => {
+    Object.values(runGroups).forEach((g) => {
       if (!usedGroupNames.has(g.name)) return;
       cellGroups[g.name] = {
         cell_line: g.cellLine ?? '',
@@ -159,7 +163,7 @@ export const ResultsPage: React.FC<ResultsPageProps> = ({
     const csv = uploadedCellLayoutFile || generateCellLayout({
       plateType,
       wells,
-      groups: storeGroups,
+      groups: runGroups,
     });
     downloadFile(csv, buildDownloadFilenameFromBase(exportBaseName, 'cell_layout', 'csv'), 'text/csv');
   };

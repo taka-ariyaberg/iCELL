@@ -15,6 +15,22 @@ const api = axios.create({
   timeout: 30000,
 });
 
+/** Error-banner text from a backend error `detail`. iCELL's own errors send a
+ *  string; FastAPI's request validation (HTTP 422) sends a list of
+ *  `{loc, msg}` objects. Always returns a string, so React can render it. */
+export function formatErrorDetail(detail: unknown): string {
+  if (typeof detail === 'string') return detail;
+  if (Array.isArray(detail)) return detail.map(describeValidationError).join('; ');
+  return JSON.stringify(detail);
+}
+
+function describeValidationError(item: unknown): string {
+  const { loc, msg } = (item ?? {}) as { loc?: unknown; msg?: unknown };
+  if (typeof msg !== 'string') return JSON.stringify(item);
+  const field = Array.isArray(loc) ? loc.filter(part => part !== 'body').join('.') : '';
+  return field ? `${field}: ${msg}` : msg;
+}
+
 // Add error interceptor to capture detailed error messages
 api.interceptors.response.use(
   response => response,
@@ -22,7 +38,7 @@ api.interceptors.response.use(
     // Log full error details for debugging
     if (error.response?.data?.detail) {
       console.error('🔴 Backend Error Detail:', error.response.data.detail);
-      error.message = error.response.data.detail;
+      error.message = formatErrorDetail(error.response.data.detail);
     } else if (error.response?.data?.error) {
       console.error('🔴 Backend Error:', error.response.data.error);
       error.message = error.response.data.error;
