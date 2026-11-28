@@ -2,6 +2,7 @@ import React, { useState, useEffect, useMemo, useRef } from 'react';
 import { PlateVisualization, generateDistinctColors, generateDyeColor } from '../../components/plate/PlateVisualization';
 import { ProtocolSection } from '../../components/protocol/ProtocolSection';
 import { ViewModeSwitch } from '../../components/inputs/ViewModeSwitch';
+import { DownloadIcon } from '../../components/icons/AppIcons';
 import {
   DetailCardHeader,
   MetricRow,
@@ -269,7 +270,7 @@ export const ResultsDisplay: React.FC<ResultsDisplayProps> = ({
       <section className="results-section">
         <div className="summary-toolbar">
           <h3 className="summary-toolbar-title">
-            {summaryMode === 'cells' ? '🧪 Seeding Summary' : '🎨 Dye Program Summary'}
+            {summaryMode === 'cells' ? 'Seeding Summary' : 'Dye Program Summary'}
           </h3>
         </div>
 
@@ -310,9 +311,9 @@ export const ResultsDisplay: React.FC<ResultsDisplayProps> = ({
                     <div className="download-panel">
                       <div className="download-panel-title">Download</div>
                       <div className="download-buttons">
-                        {onDownloadLayoutSVG && <button onClick={onDownloadLayoutSVG} className="download-btn">🖼 Layout SVG</button>}
-                        {onDownloadLayoutPNG && <button onClick={onDownloadLayoutPNG} disabled={downloadingPNG === 'layout'} className="download-btn">{downloadingPNG === 'layout' ? '… PNG' : '🖼 Layout PNG'}</button>}
-                        <button onClick={() => downloadTable(formattedSeedingSummary.length > 0 ? formattedSeedingSummary : seedingSummary, buildDownloadFilenameFromBase(exportBaseName, 'seeding_summary', 'csv'))} className="download-btn">📄 Seeding summary CSV</button>
+                        {onDownloadLayoutSVG && <button onClick={onDownloadLayoutSVG} className="download-btn"><DownloadIcon size={14} />Layout SVG</button>}
+                        {onDownloadLayoutPNG && <button onClick={onDownloadLayoutPNG} disabled={downloadingPNG === 'layout'} className="download-btn">{downloadingPNG === 'layout' ? '… PNG' : <><DownloadIcon size={14} />Layout PNG</>}</button>}
+                        <button onClick={() => downloadTable(formattedSeedingSummary.length > 0 ? formattedSeedingSummary : seedingSummary, buildDownloadFilenameFromBase(exportBaseName, 'seeding_summary', 'csv'))} className="download-btn"><DownloadIcon size={14} />Seeding summary CSV</button>
                       </div>
                     </div>
                   </div>
@@ -462,9 +463,9 @@ export const ResultsDisplay: React.FC<ResultsDisplayProps> = ({
                     <div className="download-panel">
                       <div className="download-panel-title">Download</div>
                       <div className="download-buttons">
-                        {onDownloadDyeSVG && <button onClick={onDownloadDyeSVG} className="download-btn">🖼 Dye figure SVG</button>}
-                        {onDownloadDyePNG && <button onClick={onDownloadDyePNG} disabled={downloadingPNG === 'dye'} className="download-btn">{downloadingPNG === 'dye' ? '… PNG' : '🖼 Dye figure PNG'}</button>}
-                        <button onClick={() => downloadTable(formattedDyeSummary.length > 0 ? formattedDyeSummary : dyeSummary, buildDownloadFilenameFromBase(exportBaseName, 'dye_program_summary', 'csv'))} className="download-btn">📄 Dye summary CSV</button>
+                        {onDownloadDyeSVG && <button onClick={onDownloadDyeSVG} className="download-btn"><DownloadIcon size={14} />Dye figure SVG</button>}
+                        {onDownloadDyePNG && <button onClick={onDownloadDyePNG} disabled={downloadingPNG === 'dye'} className="download-btn">{downloadingPNG === 'dye' ? '… PNG' : <><DownloadIcon size={14} />Dye figure PNG</>}</button>}
+                        <button onClick={() => downloadTable(formattedDyeSummary.length > 0 ? formattedDyeSummary : dyeSummary, buildDownloadFilenameFromBase(exportBaseName, 'dye_program_summary', 'csv'))} className="download-btn"><DownloadIcon size={14} />Dye summary CSV</button>
                       </div>
                     </div>
                 </div>

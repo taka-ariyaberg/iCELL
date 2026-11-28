@@ -37,16 +37,6 @@
   min-width: 0;
 }
 
-.home-page .home-eyebrow {
-  margin: 0 0 14px;
-  color: var(--icell-accent);
-  font-size: 12px;
-  font-weight: 700;
-  letter-spacing: 0.08em;
-  line-height: 1.2;
-  text-transform: uppercase;
-}
-
 .home-page .home-title {
   margin: 0 0 16px;
   color: var(--icell-text);
@@ -64,7 +54,7 @@
 .home-page .home-lead {
   max-width: 36em;
   margin: 0 0 28px;
-  color: var(--icell-text-muted);
+  color: var(--icell-text-2);
   font-size: 16px;
   line-height: 1.6;
   text-wrap: pretty;
@@ -93,9 +83,9 @@
   gap: 8px;
   min-width: 0;
   padding: 16px 18px 18px;
-  border: 1px solid var(--icell-border-strong);
-  border-radius: var(--icell-radius-panel);
-  background: var(--icell-panel);
+  border: 1px solid var(--icell-line-strong);
+  border-radius: var(--icell-radius-lg);
+  background: var(--icell-surface-1);
   color: var(--icell-accent);
   transition-property: transform, box-shadow, border-color, background-color;
   transition-duration: 180ms;
@@ -129,7 +119,7 @@
   content: '';
   position: absolute;
   inset: -1px;
-  border-radius: var(--icell-radius-panel);
+  border-radius: var(--icell-radius-lg);
 }
 
 /* The focus ring is drawn on the stretched ::after so it outlines the card. */
@@ -154,7 +144,7 @@
   place-items: center;
   width: 32px;
   height: 32px;
-  border-radius: var(--icell-radius-control);
+  border-radius: var(--icell-radius-sm);
   background: var(--icell-accent-soft);
   color: var(--icell-accent);
 }
@@ -168,7 +158,7 @@
 
 .home-page .home-action-arrow {
   flex: none;
-  color: var(--icell-text-dim);
+  color: var(--icell-text-3);
   transition-property: transform, color;
   transition-duration: 180ms;
   transition-timing-function: cubic-bezier(0.2, 0.8, 0.2, 1);
@@ -176,24 +166,24 @@
 
 .home-page .home-action-desc {
   margin: 0;
-  color: var(--icell-text-muted);
+  color: var(--icell-text-2);
   font-size: 13px;
   font-weight: 400;
   line-height: 1.5;
   text-wrap: pretty;
 }
 
-/* Primary: accent fill with dark text (8.6:1 on #00b8ff, 5.0:1 on #0088cc). */
+/* Primary: accent fill with black text (12.9:1 on the fluorescence green). */
 .home-page .home-action--primary {
   border-color: transparent;
-  background: linear-gradient(135deg, var(--icell-accent) 0%, var(--icell-accent-strong) 100%) border-box;
-  box-shadow: 0 10px 28px -16px rgba(0, 184, 255, 0.7);
-  color: var(--icell-bg-alt);
+  background: linear-gradient(135deg, var(--icell-accent) 0%, var(--icell-accent-press) 100%) border-box;
+  box-shadow: 0 10px 28px -16px rgba(35, 231, 139, 0.55);
+  color: var(--icell-canvas);
 }
 
 .home-page .home-action--primary .home-action-desc,
 .home-page .home-action--primary .home-action-arrow {
-  color: var(--icell-bg-alt);
+  color: var(--icell-canvas);
 }
 
 .home-page .home-action--primary .home-action-desc {
@@ -202,19 +192,19 @@
 
 .home-page .home-action--primary .home-action-icon {
   background: rgba(10, 14, 22, 0.16);
-  color: var(--icell-bg-alt);
+  color: var(--icell-canvas);
 }
 
 .home-page .home-action:hover {
   transform: translateY(-2px);
   border-color: var(--icell-accent);
-  background-color: var(--icell-surface);
-  box-shadow: 0 12px 28px -16px rgba(0, 184, 255, 0.5);
+  background-color: var(--icell-surface-3);
+  box-shadow: 0 12px 28px -16px rgba(0, 0, 0, 0.7);
 }
 
 .home-page .home-action--primary:hover {
   border-color: transparent;
-  box-shadow: var(--icell-shadow-accent);
+  box-shadow: 0 8px 24px rgba(35, 231, 139, 0.2);
 }
 
 .home-page .home-action:hover .home-action-arrow {
@@ -231,18 +221,18 @@
 }
 
 /* ── Plate preview ───────────────────────────────────────── */
-/* Mirrors the Plate Designer grid: bg-alt panel, faint accent bed,
-   rgba(255,255,255,.05) wells with a border-strong outline, accent labels. */
+/* Mirrors the Plate Designer grid: dark bed, flat wells with no edge line,
+   accent labels. */
 
 .home-page .home-plate {
   width: 100%;
   max-width: 480px;
   justify-self: end;
   padding: 18px;
-  border: 1px solid var(--icell-border);
-  border-radius: var(--icell-radius-panel);
-  background: var(--icell-bg-alt);
-  box-shadow: var(--icell-shadow-panel);
+  border: 1px solid var(--icell-line);
+  border-radius: var(--icell-radius-lg);
+  background: var(--icell-canvas);
+  box-shadow: var(--icell-shadow-raised);
 }
 
 .home-page .home-plate-svg {
@@ -265,18 +255,13 @@
   dominant-baseline: central;
 }
 
+/* Flat wells with no edge line, like the plate in the Plate Designer */
 .home-page .home-plate-wells rect {
-  fill: rgba(255, 255, 255, 0.05);
-  stroke: var(--icell-border-strong);
-  stroke-width: 1;
-  vector-effect: non-scaling-stroke;
+  fill: rgba(255, 255, 255, 0.08);
 }
 
 .home-page .home-plate-fill {
   fill: currentColor;
-  stroke: currentColor;
-  stroke-width: 1;
-  vector-effect: non-scaling-stroke;
 }
 
 /* Three groups, kept below the primary button's brightness so the actions
@@ -376,14 +361,14 @@
   grid-template-columns: repeat(4, minmax(0, 1fr));
   margin: 0;
   padding: 24px 0 0;
-  border-top: 1px solid var(--icell-border);
+  border-top: 1px solid var(--icell-line);
   list-style: none;
 }
 
 .home-page .home-capability {
   min-width: 0;
   padding: 0 24px;
-  border-left: 1px solid var(--icell-border);
+  border-left: 1px solid var(--icell-line);
 }
 
 .home-page .home-capability:first-child {
@@ -408,7 +393,7 @@
   place-items: center;
   width: 28px;
   height: 28px;
-  border-radius: var(--icell-radius-control);
+  border-radius: var(--icell-radius-sm);
   background: var(--icell-accent-soft);
   color: var(--icell-accent);
 }
@@ -421,7 +406,7 @@
 
 .home-page .home-capability-text {
   margin: 0;
-  color: var(--icell-text-muted);
+  color: var(--icell-text-2);
   font-size: 13px;
   line-height: 1.5;
   text-wrap: pretty;

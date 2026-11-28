@@ -1,15 +1,4 @@
-import React from 'react';
-
-const dlBtn: React.CSSProperties = {
-  padding: '8px 10px',
-  background: '#2a3f4f',
-  color: '#ccc',
-  border: '1px solid #3a4857',
-  borderRadius: '4px',
-  cursor: 'pointer',
-  fontSize: '11px',
-  fontWeight: 600,
-};
+import { DownloadIcon } from '../../components/icons/AppIcons';
 
 interface DownloadActionsProps {
   mode: 'no_dye' | 'dye';
@@ -47,23 +36,23 @@ export const DownloadActions = ({
 }: DownloadActionsProps) => {
   if (!hasWells) return null;
   return (
-    <div className="control-group" style={{ borderTop: '1px solid #3a4857', paddingTop: '12px', marginTop: '16px' }}>
-      <label style={{ marginBottom: '12px' }}>Download</label>
-      <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr 1fr', gap: '6px', marginBottom: '12px' }}>
-        <button onClick={onDownloadLayoutCSV} disabled={isLoading} style={dlBtn}>Layout CSV</button>
-        <button onClick={onDownloadLayoutSVG} disabled={isLoading} style={dlBtn}>Layout SVG</button>
+    <div className="control-group download-actions">
+      <span className="control-label">Download</span>
+      <div className="download-grid">
+        <button onClick={onDownloadLayoutCSV} disabled={isLoading} className="download-btn"><DownloadIcon size={14} />Layout CSV</button>
+        <button onClick={onDownloadLayoutSVG} disabled={isLoading} className="download-btn"><DownloadIcon size={14} />Layout SVG</button>
         <button onClick={onDownloadLayoutPNG} disabled={isLoading || downloadingPNG === 'layout'}
-          style={{ ...dlBtn, opacity: downloadingPNG === 'layout' ? 0.6 : 1 }}>
-          {downloadingPNG === 'layout' ? 'Generating…' : 'Layout PNG'}
+          className="download-btn" style={{ opacity: downloadingPNG === 'layout' ? 0.6 : 1 }}>
+          <DownloadIcon size={14} />{downloadingPNG === 'layout' ? 'Generating…' : 'Layout PNG'}
         </button>
       </div>
       {mode === 'dye' && hasAnyDyeAssignment && (
-        <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr 1fr', gap: '6px' }}>
-          <button onClick={onDownloadDyeCSV} disabled={isLoading} style={dlBtn}>Dye CSV</button>
-          <button onClick={onDownloadDyeSVG} disabled={isLoading} style={dlBtn}>Dye SVG</button>
+        <div className="download-grid">
+          <button onClick={onDownloadDyeCSV} disabled={isLoading} className="download-btn"><DownloadIcon size={14} />Dye CSV</button>
+          <button onClick={onDownloadDyeSVG} disabled={isLoading} className="download-btn"><DownloadIcon size={14} />Dye SVG</button>
           <button onClick={onDownloadDyePNG} disabled={isLoading || downloadingPNG === 'dye'}
-            style={{ ...dlBtn, opacity: downloadingPNG === 'dye' ? 0.6 : 1 }}>
-            {downloadingPNG === 'dye' ? 'Generating…' : 'Dye PNG'}
+            className="download-btn" style={{ opacity: downloadingPNG === 'dye' ? 0.6 : 1 }}>
+            <DownloadIcon size={14} />{downloadingPNG === 'dye' ? 'Generating…' : 'Dye PNG'}
           </button>
         </div>
       )}

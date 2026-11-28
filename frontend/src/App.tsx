@@ -8,6 +8,7 @@ import { runCalculation, uploadCSVFiles, ConfigInput, PlateLayoutInput, DyeProgr
 import { IMPORT_SESSION_KEYS, prepareImportSessionData } from './utils/importUtils';
 import { saveRunSnapshot, type RunSnapshot } from './utils/runSnapshot';
 import { blankParameterLabels } from './pages/design/confirmSummary';
+import { AlertCircleIcon, AlertTriangleIcon, ArrowLeftIcon, BrandMark, CloseIcon } from './components/icons/AppIcons';
 import './styles/App.css';
 
 type PageType = 'home' | 'design' | 'designer' | 'results';
@@ -196,8 +197,9 @@ const App: React.FC = () => {
   if (!apiAvailable && currentPage !== 'home') {
     return (
       <div className="app">
-        <div className="error-banner">
-          ⚠️ {API_UNAVAILABLE_MESSAGE}
+        <div className="error-banner" role="alert">
+          <AlertTriangleIcon className="error-banner-icon" />
+          <span className="error-banner-text">{API_UNAVAILABLE_MESSAGE}</span>
         </div>
       </div>
     );
@@ -206,14 +208,20 @@ const App: React.FC = () => {
   return (
     <div className="app">
       <header className="app-header">
-        <h1>iCELL</h1>
-        <p>Cell Seeding & Dye Preparation</p>
+        <div className="app-brand">
+          <BrandMark className="app-brand-mark" />
+          <h1>iCELL</h1>
+          <p>Cell Seeding & Dye Preparation</p>
+        </div>
       </header>
 
       {error && (
-        <div className="error-banner">
-          ❌ {error}
-          <button onClick={() => setError(null)}>✕</button>
+        <div className="error-banner" role="alert">
+          <AlertCircleIcon className="error-banner-icon" />
+          <span className="error-banner-text">{error}</span>
+          <button onClick={() => setError(null)} className="error-banner-close" aria-label="Dismiss">
+            <CloseIcon />
+          </button>
         </div>
       )}
 
@@ -229,7 +237,7 @@ const App: React.FC = () => {
         {(currentPage === 'design' || currentPage === 'results') && (
           <div style={{ display: currentPage === 'design' ? 'contents' : 'none' }}>
             <button onClick={handleBackToHome} className="breadcrumb-btn">
-              ← Home
+              <ArrowLeftIcon /> Home
             </button>
             <DesignPage
               onProcess={handleProcess}
@@ -243,7 +251,7 @@ const App: React.FC = () => {
         {(currentPage === 'designer' || (currentPage === 'results' && resultSource === 'designer')) && (
           <div style={{ display: currentPage === 'designer' ? 'contents' : 'none' }}>
             <button onClick={handleBackToHome} className="breadcrumb-btn">
-              ← Home
+              <ArrowLeftIcon /> Home
             </button>
             <div className="csv-container">
               <CSVUploader

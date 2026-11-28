@@ -80,8 +80,8 @@ export const EditGroupModal = ({
 
   return (
     <div className="modal-overlay" onClick={onClose}>
-      <div className="modal-content modal-content--wide" onClick={(e) => e.stopPropagation()}>
-        <h3>Edit Group: {oldName}</h3>
+      <div className="modal-content modal-content--wide" role="dialog" aria-modal="true" aria-labelledby="edit-group-title" onClick={(e) => e.stopPropagation()}>
+        <h3 id="edit-group-title">Edit Group: {oldName}</h3>
         <div className="modal-form">
           <div className="form-group">
             <label htmlFor="edit-group-name">Group Name</label>
@@ -94,12 +94,12 @@ export const EditGroupModal = ({
               onFocus={(e) => e.target.select()}
             />
             {collision && (
-              <div style={{ color: '#ff6b6b', fontSize: '12px', marginTop: '4px' }}>
+              <div className="field-error">
                 A group named "{trimmed}" already exists.
               </div>
             )}
             {empty && (
-              <div style={{ color: '#ff6b6b', fontSize: '12px', marginTop: '4px' }}>
+              <div className="field-error">
                 Name cannot be empty.
               </div>
             )}
@@ -118,8 +118,8 @@ export const EditGroupModal = ({
           <CellDetailsFields form={cellForm} setForm={setCellForm} />
         </div>
         <div className="modal-actions">
-          <button onClick={onClose} className="modal-cancel-btn">Cancel</button>
-          <button onClick={handleSave} disabled={!canSave} className="modal-confirm-btn">Save</button>
+          <button onClick={onClose} className="secondary-btn">Cancel</button>
+          <button onClick={handleSave} disabled={!canSave} className="action-btn">Save</button>
         </div>
       </div>
     </div>

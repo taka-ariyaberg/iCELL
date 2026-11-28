@@ -1,5 +1,6 @@
 import React from 'react';
 import { ResultsDisplay } from './ResultsDisplay';
+import { ArrowLeftIcon, CheckIcon, DownloadIcon } from '../../components/icons/AppIcons';
 import { useDownloadHandlers } from '../design/useDownloadHandlers';
 import { usePlateStore } from '../../store/plateStore';
 import { ConfigInput } from '../../services/apiClient';
@@ -193,8 +194,11 @@ export const ResultsPage: React.FC<ResultsPageProps> = ({
   return (
     <div className="results-page">
       <div className="results-header">
-        <button onClick={onBackClick} className="back-btn">← Back</button>
-        <h2 className="page-title">✅ Calculation Complete</h2>
+        <button onClick={onBackClick} className="breadcrumb-btn"><ArrowLeftIcon /> Back</button>
+        <h2 className="page-title">
+          <span className="results-done-badge" aria-hidden="true"><CheckIcon size={16} /></span>
+          Calculation Complete
+        </h2>
       </div>
 
       <div className="results-content">
@@ -223,15 +227,15 @@ export const ResultsPage: React.FC<ResultsPageProps> = ({
 
       {/* Re-import files */}
       <div className="reimport-section">
-        <h3 className="reimport-title">♻️ Re-import files</h3>
+        <h3 className="reimport-title">Re-import files</h3>
         <p className="download-info">Download these to reproduce this exact run later via the Import page.</p>
         <div className="download-buttons">
-          <button onClick={handleDownloadConfig} className="download-btn config-btn">⚙️ config.json</button>
-          <button onClick={handleDownloadCellLayout} className="download-btn cell-layout-btn">📄 cell_layout.csv</button>
+          <button onClick={handleDownloadConfig} className="download-btn"><DownloadIcon size={14} />config.json</button>
+          <button onClick={handleDownloadCellLayout} className="download-btn"><DownloadIcon size={14} />cell_layout.csv</button>
           {mode === 'dye' && (
             <>
-              <button onClick={handleDownloadDyeLayout} className="download-btn dye-layout-btn">📄 dye_layout.csv</button>
-              <button onClick={handleDownloadMetaDye} className="download-btn meta-dye-btn">🧬 meta_dye.csv</button>
+              <button onClick={handleDownloadDyeLayout} className="download-btn"><DownloadIcon size={14} />dye_layout.csv</button>
+              <button onClick={handleDownloadMetaDye} className="download-btn"><DownloadIcon size={14} />meta_dye.csv</button>
             </>
           )}
         </div>

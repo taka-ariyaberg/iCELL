@@ -7,9 +7,12 @@ interface ViewModeSwitchProps {
   mode: ViewMode;
   onToggle: () => void;
   className?: string;
+  /** Shown beside the switch as keycaps, e.g. "⌘/Ctrl+M". */
   shortcutHint?: string;
 }
 
+/** Cells / Dyes switch for the results maps: one button that flips the view,
+ *  drawn as the app's sliding switch (a white pill behind the active side). */
 export const ViewModeSwitch: React.FC<ViewModeSwitchProps> = ({
   mode,
   onToggle,
@@ -17,7 +20,6 @@ export const ViewModeSwitch: React.FC<ViewModeSwitchProps> = ({
   shortcutHint,
 }) => {
   const nextMode = mode === 'cells' ? 'dyes' : 'cells';
-  const currentIcon = mode === 'cells' ? '🧪' : '🎨';
 
   return (
     <div className={`view-mode-switch ${className}`.trim()}>
@@ -29,17 +31,21 @@ export const ViewModeSwitch: React.FC<ViewModeSwitchProps> = ({
         title={`Switch to ${nextMode} view`}
       >
         <span className="view-mode-track" aria-hidden="true">
-          <span className="view-mode-side view-mode-side-cells">🧪</span>
-          <span className="view-mode-side view-mode-side-dyes">🎨</span>
-          <span className="view-mode-thumb">
-            <span className="view-mode-thumb-icon">{currentIcon}</span>
-            <span className="view-mode-thumb-label">
-              {mode === 'cells' ? 'Cells' : 'Dyes'}
-            </span>
-          </span>
+          <span className="view-mode-thumb" />
+          <span className="view-mode-side view-mode-side-cells">Cells</span>
+          <span className="view-mode-side view-mode-side-dyes">Dyes</span>
         </span>
       </button>
-      {shortcutHint && <span className="view-mode-shortcut">{shortcutHint}</span>}
+      {shortcutHint && (
+        <span className="view-mode-shortcut">
+          {shortcutHint.split('+').map((key, index) => (
+            <React.Fragment key={index}>
+              {index > 0 && '+'}
+              <kbd>{key}</kbd>
+            </React.Fragment>
+          ))}
+        </span>
+      )}
     </div>
   );
 };

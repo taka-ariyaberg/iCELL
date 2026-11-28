@@ -37,7 +37,7 @@ export const CellsModePanel = ({
           disabled={isLoading}
           className="action-btn large"
         >
-          Assign to Group (⌘/Ctrl+G)
+          Assign to Group <span className="btn-shortcut">(⌘/Ctrl+G)</span>
         </button>
       </div>
     )}
@@ -46,31 +46,17 @@ export const CellsModePanel = ({
         <label>Defined Groups</label>
         <div className="group-list">
           {Object.entries(groups).sort(([a], [b]) => a.localeCompare(b)).map(([name, def]) => (
-            <div key={name} className="group-item" style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
+            <div key={name} className="group-item">
               <span className="group-label" style={{ backgroundColor: `${groupColors[name]}33`, color: groupColors[name] }}>{name}</span>
-              <span className="group-density" style={{ flex: 1 }}>{groupCounts[name] || 0} wells • {def.density} cells/well</span>
+              <span className="group-density">{groupCounts[name] || 0} wells • {def.density} cells/well</span>
               <button
                 className="dye-edit-btn"
                 onClick={() => onViewGroup(name)}
-                style={{ background: 'rgba(120,138,153,0.12)', border: '1px solid rgba(120,138,153,0.35)',
-                  borderRadius: '3px', cursor: 'pointer', fontSize: '12px', padding: '2px 6px',
-                  lineHeight: 1, color: '#9fb0bf', fontWeight: 600 }}
                 title="View group details"
               >View</button>
               <button
                 className="dye-edit-btn"
                 onClick={() => onEditGroup(name, def.density)}
-                style={{
-                  background: 'rgba(0,184,255,0.12)',
-                  border: '1px solid rgba(0,184,255,0.35)',
-                  borderRadius: '3px',
-                  cursor: 'pointer',
-                  fontSize: '12px',
-                  padding: '2px 6px',
-                  lineHeight: 1,
-                  color: '#00b8ff',
-                  fontWeight: 600,
-                }}
                 title="Edit group"
               >Edit</button>
             </div>

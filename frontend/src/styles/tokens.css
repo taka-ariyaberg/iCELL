@@ -1,0 +1,119 @@
+/* Design tokens: the single source of truth for iCELL's colours, type, spacing,
+ * radii, elevation and motion. Every stylesheet uses these variables; none
+ * hard-codes a value that lives here. Data colours for plate groups and dye
+ * programmes are not here: they live in tokens.ts because exports use them too.
+ */
+:root {
+  color-scheme: dark;
+
+  /* Surfaces: neutral near-black layers, lightest on top. */
+  --icell-canvas: #000000;
+  --icell-surface-1: #121212;
+  --icell-surface-2: #181818;
+  --icell-surface-3: #1f1f1f;
+  --icell-surface-4: #2a2a2a;
+  --icell-surface-5: #333333;
+  --icell-surface-6: #3e3e3e;
+  --icell-overlay: #242424;
+  /* Menus and lists open one step above the panels and dialogs they come from. */
+  --icell-menu: #2e2e2e;
+  --icell-scrim: rgba(0, 0, 0, 0.72);
+
+  /* Lines */
+  --icell-line-subtle: rgba(255, 255, 255, 0.06);
+  --icell-line: rgba(255, 255, 255, 0.1);
+  --icell-line-strong: rgba(255, 255, 255, 0.2);
+  --icell-line-control: #6b6b6b;
+
+  /* Text. Contrast on surface-1: 18.7:1, 8.9:1, 6.2:1; text-3 stays at or above
+   * 4.7:1 on every surface up to surface-4. */
+  --icell-text: #ffffff;
+  --icell-text-2: #b3b3b3;
+  --icell-text-3: #949494;
+  --icell-text-on-accent: #000000;
+
+  /* Accent: fluorescence green, the colour of a GFP-stained cell. */
+  --icell-accent: #23e78b;
+  --icell-accent-hover: #39ef9a;
+  --icell-accent-press: #17d37c;
+  --icell-accent-soft: rgba(35, 231, 139, 0.12);
+
+  /* Status */
+  --icell-danger: #f3727f;
+  --icell-danger-soft: rgba(243, 114, 127, 0.12);
+  --icell-danger-line: rgba(243, 114, 127, 0.45);
+  --icell-warning: #ffa42b;
+  --icell-warning-soft: rgba(255, 164, 43, 0.12);
+  --icell-warning-line: rgba(255, 164, 43, 0.45);
+
+  /* Keyboard focus: white, so it never reads as a selection (green). */
+  --icell-focus: #ffffff;
+  --icell-focus-ring: 0 0 0 2px var(--icell-canvas), 0 0 0 4px var(--icell-focus);
+
+  /* Type */
+  --icell-font: 'Figtree', -apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif;
+  --icell-text-xs: 11px;
+  --icell-text-sm: 12px;
+  --icell-text-md: 13px;
+  --icell-text-base: 14px;
+  --icell-text-lg: 16px;
+  --icell-text-xl: 20px;
+  --icell-text-2xl: 28px;
+  --icell-weight-regular: 400;
+  --icell-weight-medium: 500;
+  --icell-weight-semibold: 600;
+  --icell-weight-bold: 700;
+  --icell-weight-heavy: 800;
+  --icell-tracking-tight: -0.02em;
+
+  /* Space: 4 px grid */
+  --icell-space-1: 4px;
+  --icell-space-2: 8px;
+  --icell-space-3: 12px;
+  --icell-space-4: 16px;
+  --icell-space-5: 20px;
+  --icell-space-6: 24px;
+  --icell-space-8: 32px;
+  --icell-space-10: 40px;
+  --icell-space-12: 48px;
+
+  /* Sizes: one scale for every control, so fields and buttons line up in a row. */
+  --icell-control-height-xs: 28px; /* row actions (View, Edit), the small switch */
+  --icell-control-height-sm: 32px; /* compact buttons: toolbar, downloads, chips */
+  --icell-control-height: 36px; /* fields and standard buttons */
+  --icell-control-height-lg: 44px; /* the page's main action */
+  --icell-topbar-height: 56px;
+
+  /* Radii: Apple-like soft corners; every button is a pill. */
+  --icell-radius-xs: 6px;
+  --icell-radius-sm: 10px; /* fields */
+  --icell-radius-md: 12px; /* cards and rows inside a panel, menus */
+  --icell-radius-lg: 16px; /* panels */
+  --icell-radius-xl: 22px; /* dialogs */
+  --icell-radius-pill: 999px;
+
+  /* Surfaces (panels, cards, fields, dialogs, wells) get Apple's continuous
+   * "squircle" corners where the browser supports corner-shape. A squircle
+   * corner looks tighter than a circular one of the same radius, so those
+   * surfaces multiply their radius by --icell-corner-scale. Pills stay round. */
+  --icell-corner-shape: round;
+  --icell-corner-scale: 1;
+
+  /* Elevation: shadows must be heavy to read on black. */
+  --icell-shadow-raised: 0 8px 16px rgba(0, 0, 0, 0.35);
+  --icell-shadow-menu: 0 16px 32px rgba(0, 0, 0, 0.5), 0 0 0 1px var(--icell-line);
+  --icell-shadow-dialog: 0 32px 80px rgba(0, 0, 0, 0.7), 0 0 0 1px var(--icell-line);
+
+  /* Motion */
+  --icell-ease: cubic-bezier(0.3, 0, 0, 1);
+  --icell-ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+  --icell-duration-fast: 120ms;
+  --icell-duration: 200ms;
+}
+
+@supports (corner-shape: squircle) {
+  :root {
+    --icell-corner-shape: squircle;
+    --icell-corner-scale: 1.6;
+  }
+}

@@ -1,4 +1,6 @@
 import { AddDyeForm } from './AddDyeForm';
+import { DyeList } from './DyeList';
+import { ProgramNameField } from './ProgramNameField';
 import { BLANK_DYE, DyeDefinition, DyeProgramDef, SAVED_PROGRAMS_KEY } from './types';
 
 interface DyeAssignmentModalProps {
@@ -19,7 +21,7 @@ interface DyeAssignmentModalProps {
 
 /** "Assign N wells to Dye Program" modal, with inline composition editor.
  *
- *  The user can pick an existing program from the datalist + button row,
+ *  The user can pick an existing program from the name field's list or the button row,
  *  or type a new program name and define its dyes via `AddDyeForm`.
  *  Submit advances through the unassigned-wells warning if needed.
  */
@@ -38,6 +40,7 @@ export const DyeAssignmentModal = ({
 }: DyeAssignmentModalProps) => {
   // Programs are saved under the trimmed name, the name the wells get (see DesignPage.handleSetDye).
   const programName = dyeProgramInput.trim();
+
   const currentDyes = savedPrograms.find((p) => p.name === programName)?.dyes || [];
 
   const addDyeToProgram = () => {
@@ -77,29 +80,25 @@ export const DyeAssignmentModal = ({
   return (
     <div className="modal-overlay" onClick={onClose}>
       <form
-        className="modal-content"
+        className="modal-content modal-content--wide"
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby="dye-assign-title"
         onClick={(e) => e.stopPropagation()}
         onSubmit={(e) => { e.preventDefault(); if (dyeProgramInput.trim()) handleAssignDye(); }}
-        style={{ maxWidth: '580px', maxHeight: '85vh', overflowY: 'auto' }}
       >
-        <h3>Assign {selectedWellCount} Well{selectedWellCount === 1 ? '' : 's'} to Dye Program</h3>
+        <h3 id="dye-assign-title">Assign {selectedWellCount} Well{selectedWellCount === 1 ? '' : 's'} to Dye Program</h3>
         <div className="modal-form">
           {/* Program name */}
           <div className="form-group">
-            <label htmlFor="dye-modal-input">Program Name</label>
-            <input
+            <label htmlFor="dye-modal-input">New Program</label>
+            <ProgramNameField
               id="dye-modal-input"
-              type="text"
-              list="saved-programs-list-modal"
               value={dyeProgramInput}
-              onChange={(e) => { setDyeProgramInput(e.target.value.toUpperCase()); setDraft(BLANK_DYE); }}
-              onFocus={(e) => e.target.select()}
+              savedProgramNames={savedProgramNames}
               placeholder="e.g., CP_A, NUCLEAR, CYTO"
-              autoFocus
+              onChange={(text) => { setDyeProgramInput(text.toUpperCase()); setDraft(BLANK_DYE); }}
             />
-            <datalist id="saved-programs-list-modal">
-              {savedProgramNames.map((n) => <option key={n} value={n} />)}
-            </datalist>
           </div>
 
           {/* Existing program picker */}
@@ -108,12 +107,8 @@ export const DyeAssignmentModal = ({
               <p><small>Or select existing program:</small></p>
               <div className="group-buttons">
                 {savedProgramNames.map((prog) => (
-                  <button key={prog} className="group-option"
-                    style={{
-                      backgroundColor: dyeProgramInput === prog ? '#00b8ff' : '#2a3f4f',
-                      color: '#fff', fontWeight: dyeProgramInput === prog ? 600 : 400,
-                      border: dyeProgramInput === prog ? '2px solid #00d9ff' : '1px solid #3a4857',
-                    }}
+                  <button key={prog} className={`group-option${dyeProgramInput === prog ? ' is-selected' : ''}`}
+                    aria-pressed={dyeProgramInput === prog}
                     onClick={() => { setDyeProgramInput(prog); setDraft(BLANK_DYE); }}
                   >
                     {prog}
@@ -125,28 +120,12 @@ export const DyeAssignmentModal = ({
 
           {/* Define program dyes */}
           {dyeProgramInput.trim() && (
-            <div style={{ borderTop: '1px solid #2a3847', paddingTop: '16px' }}>
-              <p style={{ margin: '0 0 12px 0', fontSize: '12px', color: '#00b8ff', fontWeight: 600, textTransform: 'uppercase', letterSpacing: '0.5px' }}>
-                Define "{dyeProgramInput}" Dye Composition
-              </p>
+            <div className="dye-composition">
+              <p className="dye-composition-title">Dyes in {dyeProgramInput.trim()}</p>
 
               {/* Existing dyes */}
               {currentDyes.length > 0 && (
-                <div style={{ marginBottom: '12px', display: 'flex', flexDirection: 'column', gap: '6px' }}>
-                  {currentDyes.map((dye, idx) => (
-                    <div key={idx} style={{
-                      display: 'grid', gridTemplateColumns: '1fr 1.3fr 1.3fr auto',
-                      gap: '8px', alignItems: 'center', padding: '8px 10px',
-                      background: '#252d3d', borderRadius: '4px', fontSize: '12px', border: '1px solid #3a4857',
-                    }}>
-                      <span style={{ color: '#00d9ff', fontWeight: 600 }}>{dye.dyeName}</span>
-                      <span style={{ color: '#aaa' }}><span style={{ color: '#a0aab8' }}>Stock: </span>{dye.stockConcentration} {dye.stockUnit}</span>
-                      <span style={{ color: '#aaa' }}><span style={{ color: '#a0aab8' }}>Final: </span>{dye.finalConcentration} {dye.finalUnit}</span>
-                      <button type="button" onClick={() => removeDyeFromProgram(idx)}
-                        style={{ background: 'none', border: 'none', color: '#ff6b9d', cursor: 'pointer', fontSize: '16px', padding: '0 4px' }} title="Remove">✕</button>
-                    </div>
-                  ))}
-                </div>
+                <DyeList dyes={currentDyes} onRemove={removeDyeFromProgram} />
               )}
 
               <AddDyeForm

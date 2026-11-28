@@ -1,4 +1,5 @@
 import React, { forwardRef, useImperativeHandle, useMemo, useRef } from 'react';
+import { ChevronDownIcon, ChevronUpIcon } from '../icons/AppIcons';
 
 type NumberInputProps = Omit<React.InputHTMLAttributes<HTMLInputElement>, 'type'>;
 
@@ -112,7 +113,7 @@ export const NumberInput = forwardRef<HTMLInputElement, NumberInputProps>(functi
           onMouseDown={(event) => event.preventDefault()}
           onClick={() => handleStep('up')}
         >
-          ▲
+          <ChevronUpIcon size={12} />
         </button>
         <button
           type="button"
@@ -123,7 +124,7 @@ export const NumberInput = forwardRef<HTMLInputElement, NumberInputProps>(functi
           onMouseDown={(event) => event.preventDefault()}
           onClick={() => handleStep('down')}
         >
-          ▼
+          <ChevronDownIcon size={12} />
         </button>
       </span>
     </span>

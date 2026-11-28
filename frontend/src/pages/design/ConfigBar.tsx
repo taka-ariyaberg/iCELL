@@ -1,11 +1,5 @@
-import React from 'react';
 import { NumberInput } from '../../components/inputs/NumberInput';
-
-const S = {
-  label: { fontSize: '10px', color: '#888', marginBottom: '3px', fontWeight: 600, textTransform: 'uppercase', letterSpacing: '0.5px' } as React.CSSProperties,
-  input: { minHeight: '44px', padding: '10px 12px', background: '#1a1f2e', border: '1px solid #3a4857', borderRadius: '4px', color: '#fff', fontSize: '13px' } as React.CSSProperties,
-  sep: { width: '1px', height: '46px', background: '#2a3847', alignSelf: 'center' } as React.CSSProperties,
-};
+import { ArrowRightIcon } from '../../components/icons/AppIcons';
 
 interface ConfigBarProps {
   projectName: string;
@@ -48,58 +42,45 @@ export const ConfigBar = ({
   isLoading,
   onViewResults,
 }: ConfigBarProps) => {
-  const modeBtn = (m: 'no_dye' | 'dye'): React.CSSProperties => ({
-    minHeight: '44px',
-    boxSizing: 'border-box',
-    display: 'inline-flex',
-    alignItems: 'center',
-    justifyContent: 'center',
-    padding: '0 14px',
-    background: mode === m ? '#00b8ff' : '#1a1f2e',
-    color: mode === m ? '#0f1419' : '#aaa',
-    border: `1px solid ${mode === m ? '#00b8ff' : '#3a4857'}`,
-    borderRadius: '4px', cursor: 'pointer', fontSize: '12px',
-    fontWeight: mode === m ? 700 : 400,
-  });
+  const modeOptionClass = (m: 'no_dye' | 'dye') => `segmented-option${mode === m ? ' is-active' : ''}`;
 
   return (
     <div className="config-bar">
       <div className="config-bar-left">
         {/* Project info */}
-        <div style={{ display: 'flex', gap: '12px', flexWrap: 'wrap' }}>
-          <div>
-            <div style={S.label}>Project</div>
+        <div className="config-fields">
+          <label className="config-field">
+            <span className="config-label">Project</span>
             <input type="text" value={projectName} onChange={(e) => setProjectName(e.target.value)}
-              onFocus={(e) => e.target.select()} disabled={isLoading} style={{ ...S.input, width: '240px' }} />
-          </div>
-          <div>
-            <div style={S.label}>Plate ID</div>
+              onFocus={(e) => e.target.select()} disabled={isLoading} className="config-input--project" />
+          </label>
+          <label className="config-field">
+            <span className="config-label">Plate ID</span>
             <input type="text" value={plateId} onChange={(e) => setPlateId(e.target.value)}
-              onFocus={(e) => e.target.select()} disabled={isLoading} style={{ ...S.input, width: '170px' }} />
-          </div>
-          <div style={S.sep} />
-          <div>
-            <div style={S.label}>Seeding Date</div>
+              onFocus={(e) => e.target.select()} disabled={isLoading} className="config-input--plate-id" />
+          </label>
+          <div className="config-sep" />
+          <label className="config-field">
+            <span className="config-label">Seeding Date</span>
             <input
               type="date"
-              className="config-date-input"
+              className="config-date-input config-input--date"
               value={seedingDate}
               onChange={(e) => {
                 setSeedingDate(e.target.value);
                 setSeedingDateTouched(true);
               }}
               disabled={isLoading}
-              style={{ ...S.input, width: '145px' }}
             />
-          </div>
+          </label>
         </div>
 
-        <div style={S.sep} />
+        <div className="config-sep" />
 
         {/* Plate setup */}
-        <div style={{ display: 'flex', gap: '10px', flexWrap: 'wrap' }}>
-          <div>
-            <div style={S.label}>Plate Type</div>
+        <div className="config-fields">
+          <label className="config-field">
+            <span className="config-label">Plate Type</span>
             <select
               value={customPlate ? 'custom' : plateType}
               onChange={(e) => {
@@ -107,7 +88,7 @@ export const ConfigBar = ({
                 else { setCustomPlate(false); setPlateTypeState(e.target.value); }
               }}
               disabled={isLoading}
-              style={{ ...S.input, cursor: 'pointer' }}
+              className="config-input--plate-type"
             >
               <option value="6">6-well</option>
               <option value="12">12-well</option>
@@ -117,62 +98,60 @@ export const ConfigBar = ({
               <option value="384">384-well</option>
               <option value="custom">Custom…</option>
             </select>
-          </div>
+          </label>
           {customPlate && (
             <>
-              <div>
-                <div style={S.label}>Rows</div>
-                <NumberInput min={1} max={32} value={customRows}
+              {/* Number fields get a sibling label: wrapping them would add the
+                  stepper buttons' names to the field's name. */}
+              <div className="config-field">
+                <label className="config-label" htmlFor="config-rows">Rows</label>
+                <NumberInput id="config-rows" min={1} max={32} value={customRows}
                   onChange={(e) => setCustomRows(parseInt(e.target.value) || 1)} disabled={isLoading}
-                  onFocus={(e) => e.target.select()} style={{ ...S.input, width: '78px' }} />
+                  onFocus={(e) => e.target.select()} style={{ width: '84px' }} />
               </div>
-              <div>
-                <div style={S.label}>Cols</div>
-                <NumberInput min={1} max={48} value={customCols}
+              <div className="config-field">
+                <label className="config-label" htmlFor="config-cols">Cols</label>
+                <NumberInput id="config-cols" min={1} max={48} value={customCols}
                   onChange={(e) => setCustomCols(parseInt(e.target.value) || 1)} disabled={isLoading}
-                  onFocus={(e) => e.target.select()} style={{ ...S.input, width: '78px' }} />
+                  onFocus={(e) => e.target.select()} style={{ width: '84px' }} />
               </div>
             </>
           )}
-          <div>
-            <div style={S.label}># Plates</div>
-            <NumberInput min={1} value={numPlates}
+          <div className="config-field">
+            <label className="config-label" htmlFor="config-num-plates"># Plates</label>
+            <NumberInput id="config-num-plates" min={1} value={numPlates}
               onChange={(e) => setNumPlates(parseInt(e.target.value) || 1)} disabled={isLoading}
-              onFocus={(e) => e.target.select()} style={{ ...S.input, width: '84px' }} />
+              onFocus={(e) => e.target.select()} style={{ width: '84px' }} />
           </div>
         </div>
       </div>
 
       <div className="config-bar-right">
         {/* Mode */}
-        <div>
-          <div style={S.label}>Mode</div>
-          <div style={{ display: 'flex', gap: '4px' }}>
-            <button type="button" onClick={() => { setMode('no_dye'); setDesignMode('cells'); }} disabled={isLoading} style={modeBtn('no_dye')}>
+        <div className="config-field">
+          <span className="config-label">Mode</span>
+          <div className="segmented" role="group" aria-label="Mode" data-active-index={mode === 'dye' ? 1 : 0}>
+            <span className="segmented-thumb" aria-hidden="true" />
+            <button type="button" onClick={() => { setMode('no_dye'); setDesignMode('cells'); }} disabled={isLoading}
+              className={modeOptionClass('no_dye')} aria-pressed={mode === 'no_dye'}>
               Cells only
             </button>
-            <button type="button" onClick={() => { setMode('dye'); setDesignMode('cells'); }} disabled={isLoading} style={modeBtn('dye')}>
+            <button type="button" onClick={() => { setMode('dye'); setDesignMode('cells'); }} disabled={isLoading}
+              className={modeOptionClass('dye')} aria-pressed={mode === 'dye'}>
               With Dye
             </button>
           </div>
         </div>
 
         {/* Spacer + Results */}
-        <div style={{ flex: 1 }} />
+        <div className="config-spacer" />
         {onViewResults && (
           <button
             onClick={onViewResults}
             disabled={isLoading}
-            style={{
-              padding: '8px 22px',
-              background: '#1a2e3a',
-              color: '#00b8ff',
-              border: '1px solid #00b8ff',
-              borderRadius: '6px', fontWeight: 700, fontSize: '14px',
-              cursor: 'pointer', whiteSpace: 'nowrap',
-            }}
+            className="secondary-btn"
           >
-            Results →
+            Results <ArrowRightIcon />
           </button>
         )}
       </div>

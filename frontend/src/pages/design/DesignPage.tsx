@@ -299,13 +299,7 @@ export const DesignPage: React.FC<DesignPageProps> = ({
     dyePrograms,
   });
 
-  // ── inline style tokens (only ones still used by the controls section) ──
-  const dmBtn = (dm: 'cells' | 'dyes') => ({
-    padding: '6px 12px',
-    background: designMode === dm ? '#00b8ff' : '#2a3f4f',
-    color: designMode === dm ? '#0f1419' : '#fff',
-    border: 'none', borderRadius: '4px', cursor: 'pointer', fontSize: '14px', fontWeight: designMode === dm ? 600 : 400,
-  } as React.CSSProperties);
+  const designModeOptionClass = (dm: 'cells' | 'dyes') => `segmented-option${designMode === dm ? ' is-active' : ''}`;
 
   // ── render ──────────────────────────────────────────────────────────────────
   return (
@@ -353,13 +347,14 @@ export const DesignPage: React.FC<DesignPageProps> = ({
 
           {/* Design-mode toggle (dye mode only) */}
           {mode === 'dye' && (
-            <div style={{ marginBottom: '16px', paddingBottom: '12px', borderBottom: '1px solid #3a4857' }}>
-              <div style={{ display: 'flex', gap: '8px', alignItems: 'center' }}>
-                <label style={{ fontWeight: 600, marginBottom: 0 }}>Design Mode:</label>
-                <button onClick={() => setDesignMode('cells')} style={dmBtn('cells')}>Cells</button>
-                <button onClick={() => setDesignMode('dyes')} style={dmBtn('dyes')}>Dyes</button>
-                <span style={{ fontSize: '11px', color: '#4a6070', marginLeft: '4px' }}>⌘/Ctrl+M</span>
+            <div className="design-mode-bar">
+              <span className="design-mode-label">Design Mode:</span>
+              <div className="segmented segmented--sm" role="group" aria-label="Design mode" data-active-index={designMode === 'dyes' ? 1 : 0}>
+                <span className="segmented-thumb" aria-hidden="true" />
+                <button onClick={() => setDesignMode('cells')} className={designModeOptionClass('cells')} aria-pressed={designMode === 'cells'}>Cells</button>
+                <button onClick={() => setDesignMode('dyes')} className={designModeOptionClass('dyes')} aria-pressed={designMode === 'dyes'}>Dyes</button>
               </div>
+              <span className="shortcut-hint"><kbd>⌘/Ctrl</kbd>+<kbd>M</kbd></span>
             </div>
           )}
 

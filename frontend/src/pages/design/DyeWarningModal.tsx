@@ -4,6 +4,8 @@
  * inside a group (Skip empty).
  */
 
+import { AlertTriangleIcon } from '../../components/icons/AppIcons';
+
 interface DyeWarningModalProps {
   unassignedCount: number;
   totalSelectedCount: number;
@@ -22,30 +24,39 @@ export const DyeWarningModal = ({
   const groupedCount = totalSelectedCount - unassignedCount;
   return (
     <div className="modal-overlay" onClick={onCancel}>
-      <div className="modal-content" onClick={(e) => e.stopPropagation()} style={{ maxWidth: '400px' }}>
-        <h3 style={{ color: '#ff6b9d', marginBottom: '12px' }}>Unassigned Wells Detected</h3>
-        <div style={{ marginBottom: '16px', padding: '12px', backgroundColor: '#3a2a2a', borderLeft: '3px solid #ff6b9d', borderRadius: '4px' }}>
-          <p style={{ margin: '0 0 8px 0', fontSize: '14px' }}>
-            <strong>{unassignedCount} well{unassignedCount === 1 ? '' : 's'} {unassignedCount === 1 ? 'is' : 'are'} not assigned to any group.</strong>
-          </p>
-          <p style={{ margin: 0, fontSize: '12px', color: '#ccc' }}>
-            Dye programs should be assigned to wells within specific groups. Unassigned wells may cause issues during processing.
-          </p>
+      <div
+        className="modal-content"
+        role="alertdialog"
+        aria-modal="true"
+        aria-labelledby="dye-warning-title"
+        aria-describedby="dye-warning-desc"
+        onClick={(e) => e.stopPropagation()}
+      >
+        <h3 id="dye-warning-title" className="modal-title-warning">
+          <AlertTriangleIcon size={20} />
+          Unassigned Wells Detected
+        </h3>
+        <div className="modal-form">
+          <div className="callout callout--warning">
+            <p id="dye-warning-desc" className="callout-lead">
+              <strong>{unassignedCount} well{unassignedCount === 1 ? '' : 's'} {unassignedCount === 1 ? 'is' : 'are'} not assigned to any group.</strong>
+            </p>
+            <p>
+              Dye programs should be assigned to wells within specific groups. Unassigned wells may cause issues during processing.
+            </p>
+          </div>
+          <div className="callout">
+            <p className="callout-title">Selected wells breakdown:</p>
+            <ul className="callout-list">
+              <li>Total selected: {totalSelectedCount}</li>
+              <li>In groups: {groupedCount}</li>
+              <li>Unassigned: {unassignedCount}</li>
+            </ul>
+          </div>
         </div>
-        <div style={{ marginBottom: '16px', padding: '12px', backgroundColor: '#1a2a2e', borderRadius: '4px' }}>
-          <p style={{ margin: '0 0 8px 0', fontSize: '12px', fontWeight: 600, color: '#888' }}>Selected wells breakdown:</p>
-          <ul style={{ margin: 0, paddingLeft: '16px', fontSize: '12px', color: '#ccc' }}>
-            <li>Total selected: {totalSelectedCount}</li>
-            <li>In groups: {groupedCount}</li>
-            <li>Unassigned: {unassignedCount}</li>
-          </ul>
-        </div>
-        <div style={{ display: 'flex', gap: '8px', justifyContent: 'space-between' }}>
+        <div className="modal-actions">
           <button onClick={onCancel} className="secondary-btn">Cancel</button>
-          <button
-            onClick={onSkipEmpty}
-            style={{ padding: '10px 16px', backgroundColor: '#ff6b9d', color: '#0f1419', border: 'none', borderRadius: '4px', fontWeight: 600, cursor: 'pointer', fontSize: '12px' }}
-          >
+          <button onClick={onSkipEmpty} className="action-btn">
             Skip empty, assign to {groupedCount} grouped well{groupedCount === 1 ? '' : 's'}
           </button>
         </div>

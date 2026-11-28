@@ -1,5 +1,6 @@
 import { NumberInput } from '../../components/inputs/NumberInput';
 import { Unit } from '../../components/primitives/Unit';
+import { PlayIcon } from '../../components/icons/AppIcons';
 
 interface ParametersPanelProps {
   mode: 'no_dye' | 'dye';
@@ -44,7 +45,7 @@ export const ParametersPanel = ({
     <div className="params-fieldset">
       <div className="params-row">
         <div className="form-group">
-          <label htmlFor="stock_cell_conc">Stock Cell Concentration (cells/mL)</label>
+          <label htmlFor="stock_cell_conc">Stock Cell Concentration <Unit>(cells/mL)</Unit></label>
           <NumberInput
             id="stock_cell_conc" value={stockCellConc}
             onChange={(e) => setStockCellConc(parseInt(e.target.value))} disabled={isLoading}
@@ -52,7 +53,7 @@ export const ParametersPanel = ({
           />
         </div>
         <div className="form-group">
-          <label htmlFor="overage_pct">Overage (%)</label>
+          <label htmlFor="overage_pct">Overage <Unit>(%)</Unit></label>
           <NumberInput
             id="overage_pct" step="5" min="0" max="200" value={overagePct}
             onChange={(e) => setOveragePct(parseInt(e.target.value))} disabled={isLoading}
@@ -68,7 +69,7 @@ export const ParametersPanel = ({
           />
         </div>
         <div className="form-group">
-          <label htmlFor="dead_vol_cells">Dead Volume – Cell Suspension <Unit>(µL)</Unit></label>
+          <label htmlFor="dead_vol_cells">Cell Suspension Dead Volume <Unit>(µL)</Unit></label>
           <NumberInput
             id="dead_vol_cells" value={deadVolumeCells}
             onChange={(e) => setDeadVolumeCells(parseInt(e.target.value))} disabled={isLoading}
@@ -77,7 +78,7 @@ export const ParametersPanel = ({
         </div>
         {mode === 'dye' && (
           <div className="form-group">
-            <label htmlFor="dead_vol_dye">Dead Volume – Dye <Unit>(µL)</Unit></label>
+            <label htmlFor="dead_vol_dye">Dye Dead Volume <Unit>(µL)</Unit></label>
             <NumberInput
               id="dead_vol_dye" value={deadVolumeDye}
               onChange={(e) => setDeadVolumeDye(parseInt(e.target.value))} disabled={isLoading}
@@ -93,7 +94,7 @@ export const ParametersPanel = ({
         disabled={isLoading || !hasWells}
         className="process-btn"
       >
-        {isLoading ? 'Processing…' : '▶ Process'}
+        {isLoading ? 'Processing…' : <><PlayIcon /> Process</>}
       </button>
     </div>
   </div>

@@ -1,4 +1,5 @@
 import { generateDyeColor } from '../../components/plate/PlateVisualization';
+import { ChevronDownIcon, ChevronUpIcon, CloseIcon } from '../../components/icons/AppIcons';
 import { DyeProgramDef } from './types';
 
 interface DyesModePanelProps {
@@ -65,7 +66,7 @@ export const DyesModePanel = ({
             disabled={isLoading}
             className="action-btn large"
           >
-            Assign Dye Program (⌘/Ctrl+P)
+            Assign Dye Program <span className="btn-shortcut">(⌘/Ctrl+P)</span>
           </button>
         </div>
       )}
@@ -73,8 +74,8 @@ export const DyesModePanel = ({
         <div className="control-group">
           <label htmlFor="dye-program-input">Dye Program</label>
           {/* Custom combobox: plain input + embedded chevron + floating dropdown */}
-          <div style={{ display: 'flex', gap: '8px', position: 'relative' }}>
-            <div style={{ position: 'relative', flex: 1 }}>
+          <div className="combo">
+            <div className="combo-field">
               <input
                 id="dye-program-input"
                 type="text"
@@ -94,7 +95,7 @@ export const DyesModePanel = ({
                 placeholder="Type a program name…"
                 disabled={isLoading}
                 autoComplete="off"
-                style={{ width: '100%', paddingRight: savedProgramNames.length > 0 ? '36px' : undefined, boxSizing: 'border-box' }}
+                className={savedProgramNames.length > 0 ? 'has-toggle' : undefined}
               />
               {/* Chevron inside the input field — only shown when saved programs exist */}
               {savedProgramNames.length > 0 && (
@@ -102,28 +103,14 @@ export const DyesModePanel = ({
                   type="button"
                   tabIndex={-1}
                   onMouseDown={(e) => { e.preventDefault(); setShowProgramDropdown((v) => !v); }}
-                  style={{
-                    position: 'absolute', right: 0, top: 0, bottom: 0, width: '34px',
-                    background: '#1a1f2e', border: 'none',
-                    borderLeft: '1px solid #3a4857',
-                    color: showProgramDropdown ? '#00d9ff' : '#9ab2c4',
-                    cursor: 'pointer', display: 'flex', alignItems: 'center',
-                    justifyContent: 'center', fontSize: '12px', fontWeight: 700,
-                    transition: 'color 0.15s, background 0.15s',
-                    borderRadius: '0 6px 6px 0',
-                  }}
+                  className={`combo-toggle${showProgramDropdown ? ' is-open' : ''}`}
                   disabled={isLoading}
                   title="Show saved programs"
-                >{showProgramDropdown ? '▲' : '▼'}</button>
+                >{showProgramDropdown ? <ChevronUpIcon /> : <ChevronDownIcon />}</button>
               )}
               {/* Floating dropdown panel */}
               {showProgramDropdown && savedProgramNames.length > 0 && (
-                <div style={{
-                  position: 'absolute', top: 'calc(100% + 2px)', left: 0, right: 0, zIndex: 100,
-                  background: '#0f1623', border: '1px solid #2a3847',
-                  borderRadius: '6px', overflow: 'hidden',
-                  boxShadow: '0 8px 24px rgba(0,0,0,0.5)',
-                }}>
+                <div className="combo-menu">
                   {savedProgramNames.map((name) => {
                     const c = generateDyeColor(name);
                     const isActive = dyeProgramInput === name;
@@ -131,17 +118,16 @@ export const DyesModePanel = ({
                       <div
                         key={name}
                         onMouseDown={(e) => { e.preventDefault(); setDyeProgramInput(name); setShowProgramDropdown(false); }}
+                        className="combo-option"
                         style={{
-                          padding: '8px 12px', cursor: 'pointer',
-                          display: 'flex', alignItems: 'center', gap: '8px',
-                          borderLeft: `3px solid ${isActive ? c : 'transparent'}`,
+                          borderLeftColor: isActive ? c : 'transparent',
                           background: isActive ? `${c}18` : 'transparent',
                         }}
                         onMouseEnter={(e) => { e.currentTarget.style.background = isActive ? `${c}18` : 'rgba(255,255,255,0.04)'; }}
                         onMouseLeave={(e) => { e.currentTarget.style.background = isActive ? `${c}18` : 'transparent'; }}
                       >
-                        <span style={{ width: 8, height: 8, borderRadius: '50%', background: c, flexShrink: 0, boxShadow: `0 0 4px ${c}` }} />
-                        <span style={{ fontSize: '12px', fontWeight: 600, color: isActive ? c : '#c0ccd8' }}>{name}</span>
+                        <span className="combo-dot" style={{ background: c, boxShadow: `0 0 4px ${c}` }} />
+                        <span className="combo-name" style={isActive ? { color: c } : undefined}>{name}</span>
                       </div>
                     );
                   })}
@@ -157,8 +143,8 @@ export const DyesModePanel = ({
             </button>
           </div>
           {savedProgramNames.length === 0 && (
-            <small style={{ color: '#888', display: 'block', marginTop: '4px' }}>
-              No saved programs yet — type a name and click Apply to define it.
+            <small className="field-hint">
+              No saved programs yet. Type a name and click Apply to define it.
             </small>
           )}
         </div>
@@ -186,31 +172,28 @@ export const DyesModePanel = ({
                   }}
                   style={{
                     cursor: canAssign ? 'pointer' : 'default',
-                    border: isSelected ? `1px solid ${color}` : '1px solid #2a3847',
-                    background: isSelected ? `${color}14` : '#0f1419',
-                    gap: '8px',
-                    transition: 'border-color 0.15s, background 0.15s',
+                    borderColor: isSelected ? color : 'transparent',
+                    background: isSelected ? `${color}14` : undefined,
                   }}
                   title={canAssign ? `Assign selected wells to ${prog.name}` : prog.name}
                 >
-                  <div style={{ width: '10px', height: '10px', borderRadius: '50%', background: color, flexShrink: 0, boxShadow: `0 0 6px ${color}88` }} />
-                  <span style={{ flex: 1, fontWeight: 600, fontSize: '12px', color: isSelected ? color : '#e0e6ee' }}>{prog.name}</span>
-                  <span style={{ color: '#5a6677', fontSize: '11px', whiteSpace: 'nowrap' }}>
+                  <span className="program-dot" style={{ background: color, boxShadow: `0 0 6px ${color}88` }} />
+                  <span className="program-name" style={isSelected ? { color } : undefined}>{prog.name}</span>
+                  <span className="program-meta">
                     {prog.dyes.length} {prog.dyes.length === 1 ? 'dye' : 'dyes'}
-                    {wellCount > 0 && <> · <span style={{ color, fontWeight: 600 }}>{wellCount}w</span></>}
+                    {wellCount > 0 && <> · <span className="program-wells" style={{ color }}>{wellCount}w</span></>}
                   </span>
                   <button
                     className="dye-edit-btn"
                     onClick={(e) => { e.stopPropagation(); onManageProgram(prog.name); }}
-                    style={{ background: 'rgba(0,184,255,0.12)', border: '1px solid rgba(0,184,255,0.35)', borderRadius: '3px', cursor: 'pointer', fontSize: '12px', padding: '2px 6px', lineHeight: 1, color: '#00b8ff', fontWeight: 600 }}
                     title="Edit program"
                   >Edit</button>
                   <button
                     className="dye-delete-btn"
                     onClick={(e) => { e.stopPropagation(); onDeleteProgram(prog.name); }}
-                    style={{ background: 'rgba(255,107,107,0.12)', border: '1px solid rgba(255,107,107,0.35)', borderRadius: '3px', cursor: 'pointer', fontSize: '12px', padding: '2px 6px', lineHeight: 1, color: '#ff6b6b', fontWeight: 600 }}
                     title="Delete program"
-                  >✕</button>
+                    aria-label="Delete program"
+                  ><CloseIcon size={14} /></button>
                 </div>
               );
             })}

@@ -1,6 +1,6 @@
 // Shared design tokens. Single source of truth for values used across
-// more than one component (color palettes, etc.). CSS variables for
-// theme colors live in styles/App.css.
+// more than one component (color palettes, etc.). CSS variables for the
+// UI's colours, type, sizes and corners live in styles/tokens.css.
 
 /** Color palette used to differentiate cell groups and dye programs.
  *
