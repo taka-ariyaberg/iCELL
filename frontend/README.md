@@ -19,11 +19,12 @@ For frontend work only, `npm run dev` starts a Vite dev server on `http://localh
 The full directory map is in [`docs/repo-structure.md`](../docs/repo-structure.md). Within `frontend/src/`:
 
 - `pages/` — one subdirectory per page (`home/`, `design/`, `results/`)
-- `components/` — domain-grouped reusables (`plate/`, `protocol/`, `inputs/`, `primitives/`)
+- `components/` — domain-grouped reusables (`plate/`, `protocol/`, `inputs/`, `primitives/`, `icons/`)
 - `services/apiClient.ts` — single integration point for backend requests
 - `store/plateStore.ts` — Zustand store for interactive plate state and undo/redo
 - `utils/` — pure helpers, with `utils/export/` for the CSV/SVG/PNG export pipeline
-- `styles/` — centralized stylesheets
+- `styles/` — centralized stylesheets; shared design values (colours, type, sizes, corners) are CSS variables in `styles/tokens.css`
+- `assets/fonts/` — the bundled Figtree typeface
 
 ## Environment variables
 

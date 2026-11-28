@@ -27,21 +27,25 @@ Repo-root files are **only** community/release files (LICENSE, README, CITATION,
 frontend/src/
 ├── App.tsx             Top-level router
 ├── main.tsx            Vite entry point
+├── assets/             Bundled Figtree typeface (fonts/figtree/, SIL OFL 1.1)
 ├── components/         Cross-page reusable components
+│   ├── icons/          Line icons — AppIcons, plus the icon set's licence
 │   ├── inputs/         Generic input controls — NumberInput, ViewModeSwitch
-│   ├── plate/          Plate-grid components — PlateVisualization, PlateLegend
+│   ├── plate/          Plate-grid components — PlateVisualization, PlateLegend,
+│   │                   InteractionsPopover
 │   ├── primitives/     Tiny "define-once" primitives — Unit, MetricRow,
 │   │                   DetailCardHeader, PlateNavigationChip, FormattedVolume
 │   ├── protocol/       Protocol Navigator components — ProtocolSection,
 │   │                   ProtocolDetailCard, protocolTypes
 │   └── CSVUploader.tsx Top-level uploader (used only by App)
 ├── pages/              Page-level components, one subdir per page
-│   ├── home/           HomePage + PlatePreview (animated) + HomeIcons
+│   ├── home/           HomePage + PlatePreview (animated)
 │   ├── design/         DesignPage + its panels, modals, hooks, and helpers
 │   └── results/        ResultsPage + ResultsDisplay
 ├── services/           Network layer — apiClient
 ├── store/              Zustand stores — plateStore + tests
-├── styles/             Centralized stylesheets (one .css per major component)
+├── styles/             Centralized stylesheets (one .css per major component);
+│                       design tokens in tokens.css
 └── utils/              Pure-function utilities
     ├── export/         File-export pipeline (CSV, SVG, PNG, download trigger)
     ├── csvExport.ts    Generic CSV row serializer (used in 2+ places)
@@ -53,16 +57,18 @@ frontend/src/
 
 ### Why these groupings
 
-- **`components/`**: subdirectory only when a domain has 2+ files (`plate/`, `protocol/`, `inputs/`, `primitives/`). Single-file domains stay at top level (`CSVUploader.tsx`).
+- **`components/`**: subdirectory only when a domain has 2+ files (`plate/`, `protocol/`, `inputs/`, `primitives/`, and `icons/`, which keeps the icon set's licence next to `AppIcons`). Single-file domains stay at top level (`CSVUploader.tsx`).
 - **`pages/`**: every page gets its own directory if it has supporting files, even if just one orchestrator + one component. The page is named after the directory (`pages/design/DesignPage.tsx`, `pages/results/ResultsPage.tsx`).
-- **`pages/home/`**: the start page — `HomePage`, the animated `PlatePreview`, its icons, and a test.
-- **`pages/design/`**: the Design page — orchestrator, 4 panels, 7 modals, 2 shared sub-forms (`AddDyeForm`, `CellDetailsFields`), `DownloadActions`, 2 hooks, 2 helper modules with their tests (`cellMeta`, `confirmSummary`), and types. Co-located so changes to the page are local to one directory.
+- **`pages/home/`**: the start page — `HomePage`, the animated `PlatePreview`, and a test.
+- **`pages/design/`**: the Design page — orchestrator, 4 panels, 7 modals, 2 shared sub-forms (`AddDyeForm`, `CellDetailsFields`), a shared dye table (`DyeList`), the program-name field with its list of saved programs (`ProgramNameField`), `DownloadActions`, 2 hooks, 3 helper modules (`cellMeta` and `confirmSummary` with their tests, `concentrationUnits`), and types. Co-located so changes to the page are local to one directory.
 - **`pages/results/`**: orchestrator + the `ResultsDisplay` component (only consumer is `ResultsPage`).
 - **`utils/export/`**: 8 files that form one pipeline (input CSVs, SVG plate, PNG plate, file download). The 5 remaining utils stay at top level — none are 8+ flat siblings.
 
 ### CSS strategy — central, not co-located
 
 Stylesheets live in `frontend/src/styles/`, **not** alongside the `.tsx` files that consume them. Reasoning: most pages share styles (e.g. `.detail-card-header`, `.modal-overlay`, `.form-group`) and inlining one file's CSS makes those cross-references invisible. The roadmap's Phase 11.4 considered CSS Modules co-located per component, but the cross-referencing won out. If a stylesheet is exclusively used by one component, it still lives in `styles/` — keeping the directory uniform is more valuable than the technical co-location win.
+
+Shared design values (colours, type sizes, spacing, corner radii, control heights) are CSS variables in `styles/tokens.css`. The group and dye colours that exported figures also use stay in `styles/tokens.ts`.
 
 ## `src/icell/` layout (Python engine)
 
