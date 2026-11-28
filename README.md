@@ -59,9 +59,11 @@ iCELL/
 ├── docs/                   Project documentation (architecture, examples, deps)
 ├── frontend/               React + TypeScript UI
 │   └── src/
+│       ├── assets/         Bundled Figtree typeface
 │       ├── components/     Reusable cross-page components, grouped by domain
+│       │   ├── icons/          AppIcons (line icons) and their licence
 │       │   ├── inputs/         NumberInput, ViewModeSwitch
-│       │   ├── plate/          PlateVisualization, PlateLegend
+│       │   ├── plate/          PlateVisualization, PlateLegend, InteractionsPopover
 │       │   ├── primitives/     Unit, MetricRow, DetailCardHeader, …
 │       │   └── protocol/       ProtocolSection, ProtocolDetailCard, types
 │       ├── pages/          Page-level components, one subdir per page

@@ -78,6 +78,15 @@ docker run --rm -v "$PWD/frontend:/app" -w /app node:26.13.1-slim sh -c \
 
 ---
 
+## Bundled assets (files in the repo, not packages)
+
+| Asset | Where | Licence | Purpose |
+|---|---|---|---|
+| Figtree typeface (variable, Latin and Latin Extended) | `frontend/src/assets/fonts/figtree/` | SIL Open Font License 1.1 (`OFL.txt` alongside) | The app's typeface, bundled so iCELL looks the same offline |
+| Lucide icon shapes | `frontend/src/components/icons/AppIcons.tsx` | ISC, and MIT for the icons Lucide took from Feather (`LICENSE.txt` alongside) | The app's line icons |
+
+---
+
 ## Tooling — installed by CI / pre-commit
 
 These are not application dependencies but quality gates referenced by `.github/workflows/ci.yml`, `.pre-commit-config.yaml`, and `pyproject.toml`. They install on demand during CI runs.
