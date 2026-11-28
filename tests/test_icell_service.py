@@ -5,7 +5,11 @@ from pathlib import Path
 
 from backend.api.routes import _normalize_uploaded_config
 from backend.api.schemas import PlateLayoutInput, SeededConfigInput
-from backend.services.icell_service import run_icell_calculation
+from backend.services.icell_service import (
+    create_cell_layout_csv,
+    create_dye_layout_csv,
+    run_icell_calculation,
+)
 
 
 class UploadConfigNormalizationTests(unittest.TestCase):
@@ -29,6 +33,19 @@ class UploadConfigNormalizationTests(unittest.TestCase):
         self.assertEqual(out["cell_groups"]["Control"]["cell_line"], "HeLa")
         self.assertEqual(out["cell_groups"]["Treated"]["modification"], "KRAS-KO")
         self.assertEqual(out["cell_groups"]["Control"]["viability_percent"], 95)
+
+    def test_custom_size_plate_type_maps_to_its_plate_file(self) -> None:
+        # A re-import config.json from a custom-size run carries "6,9", the form /run accepts.
+        out = _normalize_uploaded_config(
+            {"plate_type": "6,9"}, Path("/tmp/icell-test"), has_dye_layout=False, has_meta_dye=False
+        )
+        self.assertEqual(out["plate_type"], "custom_6x9")
+
+    def test_named_plate_type_is_unchanged(self) -> None:
+        out = _normalize_uploaded_config(
+            {"plate_type": "96_well"}, Path("/tmp/icell-test"), has_dye_layout=False, has_meta_dye=False
+        )
+        self.assertEqual(out["plate_type"], "96_well")
 
 
 class ICellServiceTests(unittest.TestCase):
@@ -79,6 +96,22 @@ class ICellServiceTests(unittest.TestCase):
         self.assertEqual(row["cell_modification"], "Wildtype")
         self.assertEqual(row["passage"], "P12")
         self.assertEqual(str(row["viability_percent"]), "95")
+
+
+class LayoutCsvTests(unittest.TestCase):
+    """The service turns the design page's well map into the engine's layout CSVs."""
+
+    def test_one_letter_rows(self) -> None:
+        layout = PlateLayoutInput(well_positions={"A1": 500, "B2": 1000}, dye_programs={"B2": "CP_A"})
+
+        self.assertEqual(create_cell_layout_csv(layout), "row_name,1,2\nA,500,\nB,,1000\n")
+        self.assertEqual(create_dye_layout_csv(layout), "row_name,2\nB,CP_A\n")
+
+    def test_rows_after_z_keep_their_full_name(self) -> None:
+        layout = PlateLayoutInput(well_positions={"A1": 500, "AA1": 500}, dye_programs={"AA1": "CP_A"})
+
+        self.assertEqual(create_cell_layout_csv(layout), "row_name,1\nA,500\nAA,500\n")
+        self.assertEqual(create_dye_layout_csv(layout), "row_name,1\nAA,CP_A\n")
 
 
 if __name__ == "__main__":

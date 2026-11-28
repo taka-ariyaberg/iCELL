@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import json
 import os
+import re
 import sys
 from pathlib import Path
 
@@ -162,17 +163,29 @@ def create_temp_config(config_input: SeededConfigInput) -> dict:
     }
 
 
+_WELL_NAME = re.compile(r"([A-Za-z]+)(\d+)")
+
+
+def _split_well(well_pos: str) -> tuple[str, int]:
+    """Split a well name into its row letters and column: "AA12" -> ("AA", 12)."""
+    match = _WELL_NAME.fullmatch(well_pos)
+    if match is None:
+        raise ValueError(f"Not a well name: {well_pos!r} (expected row letters then a column number, e.g. A1 or AA12)")
+    return match.group(1), int(match.group(2))
+
+
 def create_cell_layout_csv(plate_layout: PlateLayoutInput) -> str:
     """Convert frontend plate layout to CSV format."""
-    
+
     # Determine plate dimensions from well positions
     letters = set()
     columns = set()
-    
+
     for well_pos in plate_layout.well_positions.keys():
-        # Parse A1, B2, etc.
-        letters.add(well_pos[0])
-        columns.add(int(well_pos[1:]))
+        # Parse A1, B2, AA1, etc.
+        row_letters, column = _split_well(well_pos)
+        letters.add(row_letters)
+        columns.add(column)
     
     sorted_letters = sorted(letters)
     sorted_columns = sorted(columns)
@@ -200,8 +213,9 @@ def create_dye_layout_csv(plate_layout: PlateLayoutInput) -> str | None:
     columns = set()
     
     for well_pos in plate_layout.dye_programs.keys():
-        letters.add(well_pos[0])
-        columns.add(int(well_pos[1:]))
+        row_letters, column = _split_well(well_pos)
+        letters.add(row_letters)
+        columns.add(column)
     
     sorted_letters = sorted(letters)
     sorted_columns = sorted(columns)
