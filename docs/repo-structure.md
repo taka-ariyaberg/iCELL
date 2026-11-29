@@ -60,7 +60,7 @@ frontend/src/
 - **`components/`**: subdirectory only when a domain has 2+ files (`plate/`, `protocol/`, `inputs/`, `primitives/`, and `icons/`, which keeps the icon set's licence next to `AppIcons`). Single-file domains stay at top level (`CSVUploader.tsx`).
 - **`pages/`**: every page gets its own directory if it has supporting files, even if just one orchestrator + one component. The page is named after the directory (`pages/design/DesignPage.tsx`, `pages/results/ResultsPage.tsx`).
 - **`pages/home/`**: the start page — `HomePage`, the animated `PlatePreview`, and a test.
-- **`pages/design/`**: the Design page — orchestrator, 4 panels, 7 modals, 2 shared sub-forms (`AddDyeForm`, `CellDetailsFields`), a shared dye table (`DyeList`), the program-name field with its list of saved programs (`ProgramNameField`), `DownloadActions`, 2 hooks, 3 helper modules (`cellMeta` and `confirmSummary` with their tests, `concentrationUnits`), and types. Co-located so changes to the page are local to one directory.
+- **`pages/design/`**: the Design page — orchestrator, 4 panels, 7 modals, 2 shared sub-forms (`AddDyeForm`, `CellDetailsFields`), a shared dye table (`DyeList`), the program-name field with its list of saved programs (`ProgramNameField`), `DownloadActions`, 2 hooks, 3 helper modules (`cellMeta` and `confirmSummary` with their tests, `concentrationUnits`), a test for `DyeAssignmentModal`, and types. Co-located so changes to the page are local to one directory.
 - **`pages/results/`**: orchestrator + the `ResultsDisplay` component (only consumer is `ResultsPage`).
 - **`utils/export/`**: 8 files that form one pipeline (input CSVs, SVG plate, PNG plate, file download). The 5 remaining utils stay at top level — none are 8+ flat siblings.
 

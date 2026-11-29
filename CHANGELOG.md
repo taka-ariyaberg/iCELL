@@ -65,6 +65,7 @@ Everything since `1.0.0`. First the full Phase 0–11 codebase quality roadmap (
 - Dependencies are updated by hand: Dependabot was set up for the public release and switched off in November 2026.
 - New look (November 2026): near-black layered surfaces with one fluorescence-green accent, the bundled Figtree typeface, softer rounded corners and one size scale for buttons and fields. Layouts, calculations, requests and downloaded files are unchanged, and the plate's group and dye colours stay as they were because exported figures use them.
 - Display details of the new look: a slim top bar replaces the blue banner; the 384-well plate fits a 1440 px window without scrolling sideways; labels are no longer in capitals, so units such as mL keep their case; the two-way mode toggles are sliding switches; the Interactions list opens from a toolbar button; dropdown menus are app-styled; and the Assign Dye Program dialog has a "New Program" field with a list of saved programs, a Dye | Stock | Final table and a labelled add-dye form.
+- The Protocol Navigator shows volumes in µL instead of uL, like the rest of the app. Screen only: the downloaded instructions keep the engine's text.
 
 ### Fixed
 - `µL` rendering on the Design page parameter labels (`Final Well Volume`, `Dead Volume — Cell Suspension`, `Dead Volume — Dye`). Root cause: `text-transform: uppercase` was case-mapping U+00B5 (MICRO SIGN) to U+039C (GREEK CAPITAL LETTER MU), which renders as a Latin "M". Introduced a small `<Unit>` primitive with `text-transform: none`.
@@ -87,6 +88,7 @@ Everything since `1.0.0`. First the full Phase 0–11 codebase quality roadmap (
 - Results page: ⌘/Ctrl+A after switching between Cells and Dyes selected by the previous view; dye detail cards used other colours than the plate and legend; clicking a well without dye in the Protocol Navigator's dye map jumped to the first program; dye names with a colon (e.g. "Phalloidin 1:500") were cut at the colon; range selection on a 1536-well plate stopped at H12.
 - SVG and PNG figures failed when a group or dye program name contained `&` or `<`.
 - Import Files: dropping a file on a slot opened it in the browser; quoted CSVs (as R writes them) were rejected; a plate file named `custom_<rows>x<cols>` was drawn as a 96-well plate; re-importing a custom-size run failed with "Plate type '6,9' not found"; the re-import `meta_dye.csv` and `dye_layout.csv` broke on names containing a comma.
+- Assign Dye Program dialog: picking a saved program from the name field's suggestions upper-cased it, so a mixed-case program such as Revvity_Phenovue became a new, empty REVVITY_PHENOVUE program; and clicking a saved-program button after typing a name submitted the dialog with the typed name. Picks now keep the saved name (typed names are still upper-cased), and the buttons only select the program.
 
 ### Security
 - Fixed a path traversal in frontend file serving: crafted paths such as `/..%2F..%2Fetc/passwd` could read any file the container could read.
