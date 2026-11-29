@@ -1,9 +1,10 @@
 /** The program name field of the "Assign … to Dye Program" dialog, with an
  *  app-styled list of the saved programs that match what is typed (it replaces
  *  the browser's own datalist suggestions). Like the datalist, the list opens on
- *  a click, typing or the arrow keys, not when the dialog opens, and picking a
- *  program enters its name as if it had been typed. The list floats in the top
- *  layer (a popover) so a scrolling dialog never clips it. */
+ *  a click, typing or the arrow keys, not when the dialog opens. A picked
+ *  program is reported by its saved name (onPick), apart from typing
+ *  (onChange). The list floats in the top layer (a popover) so a scrolling
+ *  dialog never clips it. */
 
 import { useLayoutEffect, useRef, useState } from 'react';
 import type { KeyboardEvent } from 'react';
@@ -31,8 +32,10 @@ interface ProgramNameFieldProps {
   value: string;
   savedProgramNames: string[];
   placeholder: string;
-  /** Receives the typed text, or the name of the program picked from the list. */
+  /** Receives the typed text. */
   onChange: (text: string) => void;
+  /** Receives the name of the program picked from the list, exactly as saved. */
+  onPick: (name: string) => void;
 }
 
 export const ProgramNameField = ({
@@ -41,6 +44,7 @@ export const ProgramNameField = ({
   savedProgramNames,
   placeholder,
   onChange,
+  onPick,
 }: ProgramNameFieldProps) => {
   const inputRef = useRef<HTMLInputElement>(null);
   const menuRef = useRef<HTMLDivElement>(null);
@@ -86,7 +90,7 @@ export const ProgramNameField = ({
   };
 
   const pick = (name: string) => {
-    onChange(name);
+    onPick(name);
     closeMenu();
   };
 

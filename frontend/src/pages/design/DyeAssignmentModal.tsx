@@ -66,6 +66,13 @@ export const DyeAssignmentModal = ({
     localStorage.setItem(SAVED_PROGRAMS_KEY, JSON.stringify(updated));
   };
 
+  // A picked program (from the name field's list or a program button) keeps its
+  // saved name; only typed names are upper-cased.
+  const selectProgram = (name: string) => {
+    setDyeProgramInput(name);
+    setDraft(BLANK_DYE);
+  };
+
   const handleAssignDye = () => {
     // Ensure the program exists in savedPrograms (even with no dyes yet).
     if (programName && !savedPrograms.some((p) => p.name === programName)) {
@@ -98,6 +105,7 @@ export const DyeAssignmentModal = ({
               savedProgramNames={savedProgramNames}
               placeholder="e.g., CP_A, NUCLEAR, CYTO"
               onChange={(text) => { setDyeProgramInput(text.toUpperCase()); setDraft(BLANK_DYE); }}
+              onPick={selectProgram}
             />
           </div>
 
@@ -107,9 +115,9 @@ export const DyeAssignmentModal = ({
               <p><small>Or select existing program:</small></p>
               <div className="group-buttons">
                 {savedProgramNames.map((prog) => (
-                  <button key={prog} className={`group-option${dyeProgramInput === prog ? ' is-selected' : ''}`}
+                  <button key={prog} type="button" className={`group-option${dyeProgramInput === prog ? ' is-selected' : ''}`}
                     aria-pressed={dyeProgramInput === prog}
-                    onClick={() => { setDyeProgramInput(prog); setDraft(BLANK_DYE); }}
+                    onClick={() => selectProgram(prog)}
                   >
                     {prog}
                   </button>

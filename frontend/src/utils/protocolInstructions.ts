@@ -18,12 +18,16 @@ export function stripPlatePrefix(well: string): string {
   return well.replace(/^P\d+-/, '');
 }
 
+/** The instructions as the screen shows them: volumes in µL, and well names
+ *  without the plate prefix when there is one plate. Downloads keep the
+ *  engine's text as it is. */
 export function normalizeProtocolInstructions(
   instructions: string,
   numPlates: number,
 ): string {
-  if (numPlates > 1) return instructions;
-  return instructions.replace(/\bP\d+-([A-Z]+\d+)\b/g, '$1');
+  const withMicroSign = instructions.replace(/(\d) uL\b/g, '$1 µL');
+  if (numPlates > 1) return withMicroSign;
+  return withMicroSign.replace(/\bP\d+-([A-Z]+\d+)\b/g, '$1');
 }
 
 export function parseProtocolSections(

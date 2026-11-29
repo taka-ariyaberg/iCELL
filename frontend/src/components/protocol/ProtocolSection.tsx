@@ -32,7 +32,7 @@ interface ProtocolSectionProps {
   wells?: Record<string, string>;
 }
 
-const formatUl = (value: unknown): string => `${Number(value ?? 0).toFixed(1)} uL`;
+const formatUl = (value: unknown): string => `${Number(value ?? 0).toFixed(1)} µL`;
 
 const uniqueStrings = (values: Array<string | undefined>): string[] => (
   Array.from(new Set(values.filter((value): value is string => Boolean(value && value.trim()))))
